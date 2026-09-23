@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FastAPI Advanced Hub - Blog Management System</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="nav-container">
+            <div class="logo" id="nav-logo">
+                FastAPI <span>Hub</span>
+            </div>
+            
+            <div class="auth-nav">
+                <!-- Logged In User Section -->
+                <div id="user-profile-section" class="user-info hidden">
+                    <span id="admin-indicator" class="admin-badge-indicator hidden">ADMIN</span>
+                    <div class="avatar" id="user-avatar">U</div>
+                    <span id="user-display-name">Loading...</span>
+                    <button class="btn btn-danger btn-sm" id="btn-logout">Logout</button>
+                </div>
+                
+                <!-- Guest Button -->
+                <button class="btn btn-primary" id="btn-login-nav">Login / Register</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main id="main-content" class="hidden">
+        
+        <!-- Sidebar Controls -->
+        <aside class="sidebar-section">
+            
+            <!-- Category Manager (Admin Only) -->
+            <div class="card card-category-mgr hidden" id="admin-category-panel" style="margin-bottom: 1.5rem;">
+                <div class="card-title">
+                    Create Category
+                    <span style="font-size: 0.75rem; color: var(--warning-color)">Admin Only</span>
+                </div>
+                <form id="category-form">
+                    <div class="form-group">
+                        <label for="category-name">Category Name</label>
+                        <input type="text" id="category-name" class="form-control" placeholder="e.g. Artificial Intelligence" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="category-slug">Category Slug</label>
+                        <input type="text" id="category-slug" class="form-control" placeholder="e.g. artificial-intelligence" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Create Category</button>
+                </form>
+            </div>
+
+            <!-- Post Creator -->
+            <div class="card card-post-creator" id="post-creator-panel">
+                <div class="card-title">Create Blog Post</div>
+                <form id="post-form" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label for="post-title">Title</label>
+                        <input type="text" id="post-title" class="form-control" placeholder="Post Title" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="post-category">Category</label>
+                        <select id="post-category" class="form-control" required>
+                            <!-- Dynamically loaded options -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="post-content">Content</label>
+                        <textarea id="post-content" class="form-control" rows="5" placeholder="Share your knowledge..." required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="post-file">Cover Image</label>
+                        <input type="file" id="post-file" class="form-control" accept="image/*">
+                        <div class="image-preview" id="image-preview-box">
+                            No file selected
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;" id="btn-submit-post">Publish Post</button>
+                </form>
+            </div>
+
+        </aside>
+
+        <!-- Right Side Feed Grid -->
+        <section class="feed-section">
+            <div class="feed-header">
+                <h2>Recent Stories</h2>
+            </div>
+            
+            <!-- Category filter pills -->
+            <div class="category-pills" id="category-filters">
+                <div class="category-pill active" data-id="all">All Stories</div>
+                <!-- Dynamically loaded pills -->
+            </div>
+
+            <!-- Feed Grid -->
+            <div class="post-grid" id="posts-feed">
+                <!-- Dynamically loaded posts -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Authentication Area -->
+    <div class="auth-panel" id="auth-panel">
+        
+        <!-- Login Form -->
+        <div class="card" id="login-card">
+            <div class="card-title">Welcome Back</div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-email">Email Address</label>
+                    <input type="email" id="login-email" class="form-control" placeholder="admin@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" class="form-control" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
+            </form>
+            <div class="auth-toggle">
+                Don't have an account? <span id="toggle-to-register">Register Here</span>
+            </div>
+        </div>
+
+        <!-- Register Form -->
+        <div class="card hidden" id="register-card">
+            <div class="card-title">Join FastAPI Hub</div>
+            <form id="register-form">
+                <div class="form-group">
+                    <label for="register-name">Full Name</label>
+                    <input type="text" id="register-name" class="form-control" placeholder="Nguyen Van A" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-email">Email Address</label>
+                    <input type="email" id="register-email" class="form-control" placeholder="user@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-password">Password (min 6 chars)</label>
+                    <input type="password" id="register-password" class="form-control" placeholder="••••••••" minlength="6" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
+            </form>
+            <div class="auth-toggle">
+                Already registered? <span id="toggle-to-login">Sign In Instead</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <footer>
+        <p>&copy; 2026 FastAPI Project Hub. Built for Final Project Course representation.</p>
+    </footer>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
