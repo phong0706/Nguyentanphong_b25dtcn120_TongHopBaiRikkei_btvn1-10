@@ -1,0 +1,8 @@
+Phân tích nguyên nhân lỗi logic (Off-by-one error):Dòng lệnh gây ra sự cố nằm ở dòng khai báo điều kiện vòng lặp:Cfor (int i = 1; i < so_luong_ly; i++)
+Hệ thống sử dụng biến đếm i bắt đầu từ 1. Tuy nhiên, điều kiện lặp lại là i < so_luong_ly (nghiêm ngặt nhỏ hơn, không chứa dấu bằng).
+Hậu quả của logic này là vòng lặp sẽ luôn dừng sớm 1 nhịp. Cụ thể:Nếu nhập 3 ly (so_luong_ly = 3), vòng lặp chỉ chạy khi i = 1 và i = 2.
+Đến i = 3, điều kiện 3 < 3 trả về False, vòng lặp kết thúc, khiến ly thứ 3 bị bỏ qua.Nghiêm trọng hơn, nếu khách hàng mua duy nhất 1 ly (so_luong_ly = 1),
+điều kiện 1 < 1 là False ngay từ đầu, vòng lặp không chạy lần nào và tổng tiền xuất ra bằng 0.Cách khắc phục: Đổi toán tử < thành <=.
+Bảng Test Cases đối chứng:Trường hợp kiểm thửDữ liệu đầu vàoKết quả sai thực tếKết quả đúng mong đợiMua 3 ly kích cỡ cơ bảnso_luong_ly = 3Chọn size 1 (S)
+cả 3 lầnChỉ cho nhập 2 lần.Tổng tiền: 60000 VNĐCho phép nhập 3 lần.
+Tổng tiền: 90000 VNĐMua 1 ly có phụ thuso_luong_ly = 1Chọn size 2 (M)

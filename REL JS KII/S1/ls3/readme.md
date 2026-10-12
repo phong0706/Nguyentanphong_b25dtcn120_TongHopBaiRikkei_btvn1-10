@@ -1,29 +1,13 @@
-Lựa chọn: Hướng tiếp cận 2 - Chuỗi cờ hiệu Boolean phân tầng (Tiered Boolean Flags).
+# Phân tích Trade-off: Ép kiểu Tường minh (Number()) vs Toán tử Đơn phân (+value)
 
-Lý do lựa chọn:
+## 1. Bảng so sánh đối chiếu chi tiết
 
-Đơn giản hóa logic kinh doanh: Bằng cách chia nhỏ các quy tắc nghiệp vụ thành các cờ hiệu (isGiam20kValid, isFreeshipValid), mã nguồn trở nên rõ ràng, dễ viết unit test và hạn chế tối đa sai sót logic.
+| Tiêu chí đánh giá | Hướng tiếp cận 1: Ép kiểu Tường minh (`Number()` / `parseInt()`) | Hướng tiếp cận 2: Toán tử Đơn phân (`+value`) |
+| :--- | :--- | :--- |
+| **Tính dễ đọc & Rõ ý định (Readability & Clarity)** | **Cao:** Rất trực quan, thể hiện rõ ràng mục đích chuyển đổi kiểu dữ liệu cho lập trình viên mới hoặc người đọc mã nguồn sau này. | **Trung bình/Thấp:** Dễ gây nhầm lẫn cú pháp, đặc biệt với các lập trình viên mới làm quen do ký hiệu dấu cộng `+` trông giống toán tử cộng thông thường. |
+| **Nguy cơ nhầm lẫn cú pháp (Syntax Ambiguity)** | **Thấp:** Tách biệt rõ ràng các hàm xử lý toán học. Tránh được lỗi khi kết hợp biểu thức (ví dụ: `subtotal + +fee` rất khó nhìn và dễ sinh lỗi cú pháp logic). | **Cao:** Dễ bị nhầm lẫn thành phép toán cộng hai số nếu đặt cạnh các toán tử khác hoặc viết liền mạch (ví dụ: `a + +b`). |
+| **Khả năng xử lý chuỗi kèm đơn vị đo** | **Tốt:** Kết hợp linh hoạt với `parseInt()` để tự động bóc tách số từ các chuỗi định dạng (ví dụ: `"100k"` -> `100`). | **Kém:** Trả về `NaN` đối với các chuỗi chứa ký tự chữ cái phía sau (ví dụ: `+"100k"` ra `NaN`). |
 
-Loại trừ lẫn nhau an toàn mà không dùng structural branching: Việc sử dụng logic loại trừ (ví dụ: cờ thứ hai phụ thuộc vào cờ thứ nhất dạng !isGiam20kValid && ...) đảm bảo nguyên tắc nghiệp vụ chỉ có tối đa 1 ưu đãi được áp dụng mà không cần tới câu lệnh if-else hay toán tử ba ngôi ? :.
-
-Tính bao đóng dữ liệu: Ép giá trị logic thành kiểu số (Number(boolean)) để thực hiện phép nhân số học giúp kết hợp mượt mà giữa logic kiểm định và phép tính tài chính.
-
-3. Phân tích chi tiết rủi ro gian lận Voucher & Biện pháp phòng ngừa
-
-3.1. Rủi ro gian lận dữ liệu đầu vào
-
-Chuỗi rỗng / Chuỗi khoảng trắng ("", "   "):
-
-Vấn đề: Trong JavaScript, Number("") hay Number("   ") tự động bị ép kiểu ngầm định về số 0. Nếu kiểm tra cự ly giao hàng hoặc số lượng bằng điều kiện distance <= 5 mà dữ liệu thô là "", biểu thức vẫn trả về true.
-
-Hậu quả: Khách hàng có thể lợi dụng việc truyền tham số rỗng để vượt qua các bước kiểm tra cự ly hoặc giá trị tối thiểu.
-
-Chuỗi chứa ký tự không hợp lệ ("100k", "undefined"):
-
-Vấn đề: Ép kiểu Number("100k") sẽ cho kết quả NaN. Trong các toán tử so sánh (NaN >= 100000), kết quả luôn là false. Tuy nhiên, nếu thực hiện phép tính cộng/trừ với NaN, toàn bộ số tiền thanh toán cuối cùng sẽ biến thành NaN.
-
-3.2. Giải pháp phòng ngừa không dùng hàm/if-else
-
-Chuẩn hóa giá trị mã voucher: Sử dụng toán tử so sánh tuyệt đối === trực tiếp với chuỗi định dạng chuẩn để ngăn ngừa việc lọt chuỗi rỗng hay kiểu dữ liệu lạ.
-
-Chặn lỗi NaN bằng cờ an toàn: Sử dụng !Number.isNaN() kết hợp toán tử && trong điều kiện cờ hiệu để vô hiệu hóa toàn bộ voucher nếu phát hiện bất kỳ tham số đầu vào nào bị hỏng khi ép kiểu.
+## 2. Kết luận và Khuyến nghị chuẩn hóa dự án
+- **Quy chuẩn lựa chọn:** Dự án thương mại điện tử nên thống nhất sử dụng **Hướng tiếp cận 1 (`Number()` và `parseInt()`)** làm quy chuẩn chung cho toàn bộ mã nguồn.
+- **Lý do:** Đảm bảo tính an toàn dữ liệu cao, tường minh về mặt ngữ nghĩa giúp dễ bảo trì, hạn chế tối đa các lỗi tiềm ẩn khi xử lý dữ liệu đầu vào không đồng nhất từ người dùng (như chuỗi rỗng, giá trị `null`/`undefined` hoặc chuỗi kèm đơn vị tiền tệ/đơn vị đo lường).
