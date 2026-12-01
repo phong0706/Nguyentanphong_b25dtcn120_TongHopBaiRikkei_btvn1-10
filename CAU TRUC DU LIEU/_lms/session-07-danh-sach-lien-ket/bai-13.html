@@ -1,0 +1,77 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Người nghe muốn mở lại bài đã nghe cách đây vài lượt, trong khi nhật ký nghe chỉ đi được một chiều." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-07-danh-sach-lien-ket/bai-13/minh_hoa.png" /></p>
+<p><em>Người nghe muốn mở lại bài đã nghe cách đây vài lượt, trong khi nhật ký nghe chỉ đi được một chiều.</em></p>
+<p>Trong ứng dụng nghe nhạc Zing MP3, màn hình trình phát có nút <strong>"Nghe lại"</strong>: người nghe chọn một số <code>k</code>, ứng dụng mở lại bài đã nghe <strong>cách đây k lượt</strong>. <code>k = 1</code> là bài vừa nghe xong gần nhất, <code>k = 2</code> là bài trước đó.</p>
+<p>Máy chủ gửi về <strong>nhật ký nghe</strong> của phiên hiện tại dưới dạng một <strong>danh sách liên kết đơn</strong>, bài nghe <strong>sớm nhất đứng đầu</strong>, bài vừa nghe đứng cuối. Mỗi node giữ chuỗi <code>"MÃ_BÀI - TÊN_BÀI"</code>. Ứng dụng chỉ nhận được <strong>node đầu</strong> (<code>head</code>): không có <code>tail</code>, không có <code>size</code>, không có liên kết <code>prev</code>.</p>
+<p>Ví dụ nhật ký có năm lượt nghe (một bài có thể được nghe nhiều lần):</p>
+<pre><code>head&#10; |&#10;ZM001 - Bình minh trên phố -&gt; ZM002 - Mưa đêm -&gt; ZM003 - Đường về nhà -&gt; ZM002 - Mưa đêm -&gt; ZM004 - Phố cũ -&gt; None&#10;&#10;k = 1: ZM004 - Phố cũ&#10;k = 2: ZM002 - Mưa đêm&#10;k = 5: ZM001 - Bình minh trên phố&#10;</code></pre>
+<p>Vấn đề: bài cần lấy được tính <strong>từ cuối</strong>, nhưng danh sách liên kết đơn chỉ đi được <strong>từ đầu</strong>, và ứng dụng không biết trước nhật ký dài bao nhiêu. Nhật ký của một phiên nghe dài có thể tới hàng nghìn lượt, nên nhóm không chấp nhận cách chép cả nhật ký sang list Python rồi lấy phần tử <code>[-k]</code>.</p>
+<p>Bạn được giao thiết kế và viết chức năng này. Vì có nhiều cách làm, trưởng nhóm yêu cầu bạn đề xuất ít nhất hai giải pháp, so sánh rồi mới chọn.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p>Tệp <code>nghe_lai.py</code> có sẵn lớp <code>Node</code> và hàm <code>build_log</code> (tạo nhật ký từ một list chuỗi để chạy thử). Bạn viết ba hàm.</p>
+<p><strong>2.1. Hai hàm tìm bài: <code>kth_from_end_v1(head, k)</code> và <code>kth_from_end_v2(head, k)</code></strong></p>
+<p>Mỗi hàm cài một giải pháp của bạn. Cả hai nhận node đầu của nhật ký và số nguyên <code>k</code>, <strong>trả về chuỗi <code>value</code></strong> của node thứ <code>k</code> tính từ cuối. Khi không có node như vậy, trả về <code>None</code> (xem các bẫy ở mục 3). Hai hàm phải cho cùng kết quả với mọi dữ liệu, nhưng <strong>khác nhau về cách làm</strong>.</p>
+<p>Ràng buộc cho cả hai hàm:</p>
+<ul>
+<li>Không chép nhật ký sang list, tuple, dict hay chuỗi.</li>
+<li>Không thêm thuộc tính vào <code>Node</code>, không sửa liên kết của nhật ký.</li>
+</ul>
+<p><strong>2.2. Thông báo cho giao diện: <code>replay_message(head, k)</code></strong></p>
+<p>Dùng một trong hai hàm trên (hàm bạn đã chọn ở phần phân tích) và trả về thông báo:</p>
+<pre><code>Bài cách đây 2 lượt nghe: ZM002 - Mưa đêm&#10;</code></pre>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — <code>k</code> lớn hơn số lượt nghe</strong></p>
+<ul>
+<li>Nhật ký có 5 lượt, người nghe chọn <code>k = 6</code>. Hai hàm tìm bài trả về <code>None</code>, không được báo lỗi. <code>replay_message</code> trả về:</li>
+</ul>
+<pre><code>Không có bài cách đây 6 lượt nghe.&#10;</code></pre>
+<p><strong>Bẫy 2 — <code>k</code> bằng 0 hoặc âm</strong></p>
+<ul>
+<li>Hai hàm tìm bài trả về <code>None</code>. <code>replay_message</code> trả về:</li>
+</ul>
+<pre><code>Số lượt phải từ 1 trở lên.&#10;</code></pre>
+<p><strong>Bẫy 3 — Nhật ký trống hoặc chỉ có một lượt nghe</strong></p>
+<ul>
+<li><code>head</code> là <code>None</code>: hai hàm tìm bài trả về <code>None</code> với mọi <code>k</code>. <code>replay_message</code> trả về thông báo dưới đây, kể cả khi <code>k</code> không hợp lệ:</li>
+</ul>
+<pre><code>Nhật ký nghe đang trống.&#10;</code></pre>
+<ul>
+<li>Nhật ký có đúng một lượt: <code>k = 1</code> trả về bài đó, <code>k = 2</code> trả về <code>None</code>.</li>
+</ul>
+<p><strong>Bẫy 4 — Nhật ký không được thay đổi</strong></p>
+<ul>
+<li>Sau khi gọi hàm (kể cả với <code>k</code> không hợp lệ), duyệt lại nhật ký từ <code>head</code> phải gặp đúng các bài như trước, đúng thứ tự.</li>
+</ul>
+<p><strong>Bẫy 5 — Bài cần lấy là node đầu</strong></p>
+<ul>
+<li><code>k</code> bằng đúng số lượt nghe (ví dụ <code>k = 5</code> với nhật ký năm lượt) phải trả về node đầu. Đây là chỗ dễ lệch một đơn vị: thử cả <code>k = 4</code>, <code>k = 5</code>, <code>k = 6</code> khi chạy tay.</li>
+</ul>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python nghe_lai.py</code> (đoạn chạy thử có sẵn ở cuối tệp, dùng nhật ký ở mục 1 với <code>k</code> lần lượt là 1, 2, 5, 6, 0, rồi một nhật ký trống) phải in ra đúng:</p>
+<pre><code>Bài cách đây 1 lượt nghe: ZM004 - Phố cũ&#10;Bài cách đây 2 lượt nghe: ZM002 - Mưa đêm&#10;Bài cách đây 5 lượt nghe: ZM001 - Bình minh trên phố&#10;Không có bài cách đây 6 lượt nghe.&#10;Số lượt phải từ 1 trở lên.&#10;Nhật ký nghe đang trống.&#10;Giải pháp 1: ZM003 - Đường về nhà | Giải pháp 2: ZM003 - Đường về nhà&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ ba phần sau:</p>
+<p><strong>(1) Đề xuất và phân tích nhiều giải pháp (bắt buộc, viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output của ba hàm: kiểu dữ liệu đầu vào, giá trị trả về trong trường hợp thường và trong từng bẫy.</li>
+<li>Đề xuất <strong>ít nhất hai giải pháp</strong> khác nhau về cách làm cho việc tìm node thứ <code>k</code> tính từ cuối. Với mỗi giải pháp: mô tả ý tưởng trong 2–3 câu, vẽ hình minh họa trên ví dụ ở mục 1, viết mã giả.</li>
+<li>So sánh các giải pháp theo bảng 5 tiêu chí: thời gian (Big-O), bộ nhớ dùng thêm (Big-O), số lượt duyệt qua nhật ký, độ dễ đọc và dễ bảo trì, mức phù hợp với bối cảnh của bài.</li>
+<li>Chọn giải pháp dùng cho <code>replay_message</code> và nêu lý do dựa trên bảng so sánh. Lựa chọn không có lý do không được tính điểm.</li>
+</ul>
+<p><strong>(2) Chạy tay</strong></p>
+<ul>
+<li>Với mỗi giải pháp, lập bảng chạy tay trên nhật ký ở mục 1 cho <code>k = 2</code> và <code>k = 6</code>: ghi giá trị các biến sau từng bước.</li>
+</ul>
+<p><strong>(3) Triển khai code</strong></p>
+<ul>
+<li>Viết thân ba hàm trong <code>nghe_lai.py</code>. Không đổi tên hàm, tham số.</li>
+<li>Xử lý đủ 5 bẫy ở mục 3; <code>python nghe_lai.py</code> in đúng kịch bản chạy thử; <code>pytest -q</code> xanh cả 14 test (mỗi test về tìm bài chạy trên cả hai hàm).</li>
+<li>Mã sạch, dễ đọc, tên biến theo snake_case, có chú thích nêu ý tưởng ở đầu mỗi hàm.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session07_Ex13</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-07-danh-sach-lien-ket/bai-13">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-07-danh-sach-lien-ket/bai-13</a> rồi chép các tệp vào kho: <code>nghe_lai.py</code>, <code>test_nghe_lai.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>nghe_lai.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

@@ -1,0 +1,97 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Mục Nghe gần đây: bài vừa nghe lên đầu, nghe lại không được trùng, quá giới hạn thì bỏ bài cũ nhất." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-07-danh-sach-lien-ket/bai-10/minh_hoa.png" /></p>
+<p><em>Mục Nghe gần đây: bài vừa nghe lên đầu, nghe lại không được trùng, quá giới hạn thì bỏ bài cũ nhất.</em></p>
+<p>Trong ứng dụng nghe nhạc Zing MP3, màn hình chính có mục <strong>"Nghe gần đây"</strong>: các bài người nghe vừa mở, <strong>bài mới nghe nhất đứng trên cùng</strong>.</p>
+<ul>
+<li>Mỗi bài trong lịch sử được lưu dưới dạng chuỗi:</li>
+</ul>
+<pre><code>&quot;MÃ_BÀI - TÊN_BÀI&quot;&#10;</code></pre>
+<ul>
+<li>Ví dụ người nghe lần lượt mở <code>ZM001</code>, <code>ZM002</code>, <code>ZM003</code> thì lịch sử là:</li>
+</ul>
+<pre><code>head                                                              tail&#10;ZM003 - Đường về nhà  &lt;-&gt;  ZM002 - Mưa đêm  &lt;-&gt;  ZM001 - Bình minh trên phố&#10;</code></pre>
+<p>Mục này có ba đặc điểm nghiệp vụ. Bài vừa nghe luôn được đưa vào <strong>đầu</strong> lịch sử. Lịch sử chỉ giữ một số bài nhất định (<code>limit</code>), vượt quá thì bỏ bài <strong>cũ nhất</strong>, tức bài ở <strong>cuối</strong>. Và khi người nghe mở lại một bài đã có trong lịch sử, bài đó phải được <strong>nhấc từ giữa lên đầu</strong>, không được xuất hiện hai lần.</p>
+<p>Với danh sách liên kết đơn, bỏ bài ở cuối phải duyệt từ đầu để tìm node đứng trước <code>tail</code>. Vì vậy nhóm quyết định lưu lịch sử bằng <strong>danh sách liên kết đôi có <code>head</code>, <code>tail</code>, <code>size</code></strong>: mỗi node có <code>prev</code> và <code>next</code>, nên gỡ một node bất kỳ chỉ cần sửa liên kết của hai node kề nó.</p>
+<p>Bạn được giao viết lớp <code>RecentHistory</code> cho mục này.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p>Lớp <code>RecentHistory</code> (khung có sẵn trong <code>lich_su.py</code>, lớp <code>Node</code> đã có <code>value</code>, <code>prev</code>, <code>next</code>) cần bốn chức năng. Mỗi chức năng <strong>trả về</strong> thông báo đúng từng chữ như mô tả.</p>
+<p><strong>2.1. Ghi nhận một lượt nghe: <code>record(code, title)</code></strong></p>
+<p>Hệ thống cần:</p>
+<ul>
+<li>Xóa khoảng trắng hai đầu của mã bài và tên bài, chuyển mã bài thành chữ hoa.</li>
+<li>Nếu bài chưa có trong lịch sử: tạo node mới với chuỗi <code>"MÃ_BÀI - TÊN_BÀI"</code>, đưa vào <strong>đầu</strong> lịch sử trong O(1) và trả về:</li>
+</ul>
+<pre><code>Đã ghi: ZM001 - Bình minh trên phố&#10;</code></pre>
+<ul>
+<li>Các trường hợp còn lại: xem bẫy 2, 3, 4 ở mục 3.</li>
+</ul>
+<p><strong>2.2. Xóa một bài khỏi lịch sử: <code>remove_song(code)</code></strong></p>
+<p>Người nghe không muốn một bài hiện trong lịch sử. Hệ thống chuẩn hóa mã, tìm node của bài đó, gỡ node và trả về:</p>
+<pre><code>Đã xóa khỏi lịch sử: ZM002 - Mưa đêm&#10;</code></pre>
+<p><strong>2.3. Hiển thị từ mới đến cũ: <code>to_lines()</code></strong></p>
+<p>Đi từ <code>head</code> theo <code>next</code>, trả về list các dòng đánh số từ 1:</p>
+<pre><code>1. ZM003 - Đường về nhà&#10;2. ZM002 - Mưa đêm&#10;3. ZM001 - Bình minh trên phố&#10;</code></pre>
+<p><strong>2.4. Hiển thị từ cũ đến mới: <code>to_lines_oldest_first()</code></strong></p>
+<p>Đi từ <code>tail</code> theo <code>prev</code>, trả về list các dòng đánh số từ 1:</p>
+<pre><code>1. ZM001 - Bình minh trên phố&#10;2. ZM002 - Mưa đêm&#10;3. ZM003 - Đường về nhà&#10;</code></pre>
+<p>Nếu lịch sử chưa có bài nào, cả hai chức năng hiển thị trả về list chỉ có một dòng:</p>
+<pre><code>Chưa có lịch sử nghe.&#10;</code></pre>
+<p>Sau mọi chức năng: <code>size</code> bằng số bài trong lịch sử; <code>head.prev</code> và <code>tail.next</code> là <code>None</code>; đi xuôi theo <code>next</code> và đi ngược theo <code>prev</code> gặp đúng các node đó.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Mã bài hoặc tên bài bị thừa khoảng trắng, mã viết thường</strong></p>
+<ul>
+<li>Gọi <code>record("  zm002 ", " Mưa đêm ")</code>, hệ thống vẫn phải lưu và trả về đúng chuẩn:</li>
+</ul>
+<pre><code>Đã ghi: ZM002 - Mưa đêm&#10;</code></pre>
+<p><strong>Bẫy 2 — Nghe lại một bài đã có trong lịch sử</strong></p>
+<ul>
+<li>Lịch sử đang là <code>ZM003</code>, <code>ZM002</code>, <code>ZM001</code>. Gọi <code>record("zm001", "Bình minh trên phố")</code>. Hệ thống <strong>không tạo node mới</strong> mà gỡ node của <code>ZM001</code> khỏi vị trí cũ rồi đưa chính node đó lên đầu; <code>size</code> vẫn là 3. Trả về:</li>
+</ul>
+<pre><code>Đã đưa lên đầu: ZM001 - Bình minh trên phố&#10;</code></pre>
+<ul>
+<li>Ở ví dụ này <code>ZM001</code> đang là <code>tail</code>, nên <code>tail</code> phải lùi về <code>ZM002</code>.</li>
+</ul>
+<p><strong>Bẫy 3 — Nghe lại đúng bài đang đứng đầu lịch sử</strong></p>
+<ul>
+<li>Lịch sử giữ nguyên, hệ thống trả về:</li>
+</ul>
+<pre><code>Bài ZM003 đang ở đầu lịch sử.&#10;</code></pre>
+<p><strong>Bẫy 4 — Lịch sử vượt quá giới hạn</strong></p>
+<ul>
+<li>Lịch sử có <code>limit</code> là 3 và đang giữ <code>ZM003</code>, <code>ZM002</code>, <code>ZM001</code>. Gọi <code>record("ZM004", "Phố cũ")</code>: bài mới vào đầu, bài cũ nhất <code>ZM001</code> bị bỏ khỏi cuối trong O(1), <code>tail</code> lùi về <code>ZM002</code>. Trả về:</li>
+</ul>
+<pre><code>Đã ghi: ZM004 - Phố cũ (bỏ bài cũ nhất: ZM001 - Bình minh trên phố)&#10;</code></pre>
+<p><strong>Bẫy 5 — Xóa bài không có, xóa bài ở hai đầu, xóa bài duy nhất</strong></p>
+<ul>
+<li>Gọi <code>remove_song("ZM999")</code>, lịch sử giữ nguyên và hệ thống trả về:</li>
+</ul>
+<pre><code>Không tìm thấy bài ZM999 trong lịch sử.&#10;</code></pre>
+<ul>
+<li>Xóa bài đang đứng đầu thì <code>head</code> phải dời và <code>head.prev</code> phải là <code>None</code>. Xóa bài đang đứng cuối thì <code>tail</code> phải lùi và <code>tail.next</code> phải là <code>None</code>. Xóa bài duy nhất thì <code>head</code> và <code>tail</code> đều là <code>None</code>; sau đó ghi một lượt nghe mới vẫn phải hoạt động.</li>
+</ul>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python lich_su.py</code> (đoạn chạy thử có sẵn ở cuối tệp, lịch sử có <code>limit</code> là 4) phải in ra đúng:</p>
+<pre><code>Đã ghi: ZM001 - Bình minh trên phố&#10;Đã ghi: ZM002 - Mưa đêm&#10;Đã ghi: ZM003 - Đường về nhà&#10;Đã đưa lên đầu: ZM001 - Bình minh trên phố&#10;Bài ZM001 đang ở đầu lịch sử.&#10;Đã ghi: ZM004 - Phố cũ&#10;Đã ghi: ZM005 - Gió qua thềm (bỏ bài cũ nhất: ZM002 - Mưa đêm)&#10;1. ZM005 - Gió qua thềm&#10;2. ZM004 - Phố cũ&#10;3. ZM001 - Bình minh trên phố&#10;4. ZM003 - Đường về nhà&#10;Từ cũ đến mới:&#10;1. ZM003 - Đường về nhà&#10;2. ZM001 - Bình minh trên phố&#10;3. ZM004 - Phố cũ&#10;4. ZM005 - Gió qua thềm&#10;Số bài trong lịch sử: 4&#10;Không tìm thấy bài ZM999 trong lịch sử.&#10;Đã xóa khỏi lịch sử: ZM003 - Đường về nhà&#10;Đã xóa khỏi lịch sử: ZM005 - Gió qua thềm&#10;1. ZM004 - Phố cũ&#10;2. ZM001 - Bình minh trên phố&#10;Bài cũ nhất: ZM001 - Bình minh trên phố&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ hai phần sau:</p>
+<p><strong>(1) Phân tích và thiết kế giải pháp (bắt buộc, viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output: với từng chức năng, nêu dữ liệu đầu vào (kiểu dữ liệu) và giá trị trả về trong trường hợp thường và trong từng bẫy.</li>
+<li>Đề xuất giải pháp: <code>record</code> và <code>remove_song</code> đều phải gỡ một node, <code>record</code> có hai chỗ phải đưa một node vào đầu. Bạn tổ chức mã thế nào để không viết lặp các đoạn sửa liên kết? Vẽ hình bốn trường hợp gỡ node: node ở đầu, ở giữa, ở cuối, node duy nhất; ghi rõ những liên kết nào (<code>prev</code>, <code>next</code>, <code>head</code>, <code>tail</code>) phải sửa trong từng trường hợp.</li>
+<li>Thiết kế thuật toán: viết mã giả hoặc mô tả các bước của <code>record</code>, đủ bốn nhánh (bài mới, nghe lại, đang ở đầu, vượt giới hạn).</li>
+<li>Chi phí: ghi Big-O thời gian của bốn chức năng, n là số bài trong lịch sử. Trong <code>record</code>, bước nào là O(n), bước nào là O(1)?</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân bốn phương thức trong <code>lich_su.py</code>. Được viết thêm phương thức phụ. Không đổi tên lớp, tên phương thức, tham số.</li>
+<li>Không dùng list Python để lưu lịch sử (list chỉ dùng cho giá trị trả về của hai chức năng hiển thị).</li>
+<li>Xử lý đủ 5 bẫy ở mục 3; <code>python lich_su.py</code> in đúng kịch bản chạy thử; <code>pytest -q</code> xanh cả 8 test.</li>
+<li>Mã sạch, dễ đọc, tên biến theo snake_case, có chú thích ở những chỗ sửa liên kết.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session07_Ex10</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-07-danh-sach-lien-ket/bai-10">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-07-danh-sach-lien-ket/bai-10</a> rồi chép các tệp vào kho: <code>lich_su.py</code>, <code>test_lich_su.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>lich_su.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

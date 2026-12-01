@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phong & GROUP – Công Ty Tinh 1 Thành Viên | Thời Trang Cao Cấp</title>
+  <meta name="description" content="Phong & GROUP – Công Ty Tinh 1 Thành Viên. Thương hiệu thời trang cao cấp với bộ sưu tập độc quyền dành cho người thành đạt. Khám phá phong cách sống đẳng cấp." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400&family=Inter:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== PRELOADER ===== -->
+  <div id="preloader">
+    <div class="preloader-inner">
+      <div class="preloader-logo">P<span>&</span>G</div>
+      <div class="preloader-bar"><div class="preloader-fill"></div></div>
+      <p class="preloader-text">Đang tải bộ sưu tập...</p>
+    </div>
+  </div>
+
+  <!-- ===== CURSOR ===== -->
+  <div id="cursor"></div>
+  <div id="cursor-follower"></div>
+
+  <!-- ===== HEADER / NAVBAR ===== -->
+  <header id="navbar">
+    <div class="nav-container">
+      <div class="nav-logo">
+        <a href="#home" id="logo-link">
+          <img src="logo.jpg" alt="Phong & GROUP Logo" id="logo-img" />
+          <div class="logo-text">
+            <span class="logo-title">PHONG & GROUP</span>
+            <span class="logo-sub">Công Ty Tinh 1 Thành Viên</span>
+          </div>
+        </a>
+      </div>
+
+      <nav class="nav-menu" id="nav-menu">
+        <ul>
+          <li><a href="#home" class="nav-link active">Trang Chủ</a></li>
+          <li><a href="#collection" class="nav-link">Bộ Sưu Tập</a></li>
+          <li><a href="#products" class="nav-link">Sản Phẩm</a></li>
+          <li><a href="#about" class="nav-link">Về Chúng Tôi</a></li>
+          <li><a href="#contact" class="nav-link">Liên Hệ</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="nav-btn" id="search-btn" aria-label="Tìm kiếm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        </button>
+        <button class="nav-btn" id="wishlist-btn" aria-label="Yêu thích">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </button>
+        <button class="nav-btn cart-btn" id="cart-btn" aria-label="Giỏ hàng">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span class="cart-count" id="cart-count">0</span>
+        </button>
+        <button class="hamburger" id="hamburger" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== SEARCH OVERLAY ===== -->
+  <div class="search-overlay" id="search-overlay">
+    <button class="search-close" id="search-close">✕</button>
+    <div class="search-content">
+      <h3>Tìm Kiếm Sản Phẩm</h3>
+      <div class="search-input-wrap">
+        <input type="text" id="search-input" placeholder="Nhập tên sản phẩm..." />
+        <button id="search-go">Tìm</button>
+      </div>
+      <div class="search-results" id="search-results"></div>
+    </div>
+  </div>
+
+  <!-- ===== CART SIDEBAR ===== -->
+  <div class="cart-sidebar" id="cart-sidebar">
+    <div class="cart-header">
+      <h3>🛍️ Giỏ Hàng</h3>
+      <button class="cart-close" id="cart-close">✕</button>
+    </div>
+    <div class="cart-items" id="cart-items">
+      <div class="cart-empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <p>Giỏ hàng trống</p>
+      </div>
+    </div>
+    <div class="cart-footer" id="cart-footer" style="display:none">
+      <div class="cart-total">
+        <span>Tổng cộng:</span>
+        <span id="cart-total-price">0 đ</span>
+      </div>
+      <button class="btn-checkout" id="btn-checkout">Thanh Toán Ngay</button>
+    </div>
+  </div>
+  <div class="overlay-bg" id="overlay-bg"></div>
+
+  <!-- ===== HERO SECTION ===== -->
+  <section class="hero" id="home">
+    <div class="hero-bg">
+      <img src="hero.jpg" alt="Phong & GROUP Hero Fashion" class="hero-image" />
+      <div class="hero-overlay"></div>
+      <div class="hero-particles" id="particles"></div>
+    </div>
+
+    <div class="hero-content">
+      <div class="hero-badge">✦ Bộ Sưu Tập Mới 2026 ✦</div>
+      <h1 class="hero-title">
+        <span class="hero-title-line">Đẳng Cấp</span>
+        <span class="hero-title-line italic">Trong Từng Đường Kim</span>
+      </h1>
+      <p class="hero-desc">Thời trang cao cấp — nơi nghệ thuật gặp gỡ phong cách. Khám phá bộ sưu tập độc quyền được thiết kế dành cho người thành đạt.</p>
+      <div class="hero-actions">
+        <a href="#products" class="btn-primary">Khám Phá Ngay</a>
+        <a href="#collection" class="btn-outline">Xem Bộ Sưu Tập</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><span class="stat-num" data-target="500">0</span><span class="stat-plus">+</span><p>Sản phẩm</p></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><span class="stat-num" data-target="15000">0</span><span class="stat-plus">+</span><p>Khách hàng</p></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><span class="stat-num" data-target="10">0</span><span class="stat-plus">+</span><p>Năm kinh nghiệm</p></div>
+      </div>
+    </div>
+
+    <div class="hero-scroll">
+      <div class="scroll-indicator">
+        <span></span>
+        <p>Cuộn xuống</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MARQUEE ===== -->
+  <div class="marquee-section">
+    <div class="marquee-track">
+      <div class="marquee-inner">
+        <span>✦ PHONG & GROUP</span><span>✦ THỜI TRANG CAO CẤP</span><span>✦ MADE IN VIETNAM</span><span>✦ LUXURY FASHION</span><span>✦ PHONG & GROUP</span><span>✦ THỜI TRANG CAO CẤP</span><span>✦ MADE IN VIETNAM</span><span>✦ LUXURY FASHION</span><span>✦ PHONG & GROUP</span><span>✦ THỜI TRANG CAO CẤP</span><span>✦ MADE IN VIETNAM</span><span>✦ LUXURY FASHION</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== COLLECTION SECTION ===== -->
+  <section class="collection-section" id="collection">
+    <div class="container">
+      <div class="section-header">
+        <p class="section-label">Bộ Sưu Tập</p>
+        <h2 class="section-title">Phong Cách <em>Đỉnh Cao</em></h2>
+        <p class="section-desc">Ba phong cách đặc trưng — ba câu chuyện về sự thành đạt</p>
+      </div>
+
+      <div class="collection-grid">
+        <div class="collection-card card-large" data-tilt>
+          <div class="collection-img" style="background: linear-gradient(135deg, #0a1628 0%, #1a3a6b 100%);">
+            <div class="collection-3d-shape shape-cube"></div>
+          </div>
+          <div class="collection-info">
+            <span class="collection-tag">Nam Giới</span>
+            <h3>Executive Collection</h3>
+            <p>Vest & Áo blazer cao cấp dành cho doanh nhân</p>
+            <a href="#products" class="collection-link">Khám phá →</a>
+          </div>
+        </div>
+
+        <div class="collection-card" data-tilt>
+          <div class="collection-img" style="background: linear-gradient(135deg, #3d0020 0%, #8b1a4a 100%);">
+            <div class="collection-3d-shape shape-sphere"></div>
+          </div>
+          <div class="collection-info">
+            <span class="collection-tag">Nữ Giới</span>
+            <h3>Élégance Series</h3>
+            <p>Đầm và áo khoác thanh lịch</p>
+            <a href="#products" class="collection-link">Khám phá →</a>
+          </div>
+        </div>
+
+        <div class="collection-card" data-tilt>
+          <div class="collection-img" style="background: linear-gradient(135deg, #1a1200 0%, #6b4e00 100%);">
+            <div class="collection-3d-shape shape-pyramid"></div>
+          </div>
+          <div class="collection-info">
+            <span class="collection-tag">Unisex</span>
+            <h3>Urban Luxe</h3>
+            <p>Streetwear cao cấp đường phố</p>
+            <a href="#products" class="collection-link">Khám phá →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PRODUCTS SECTION ===== -->
+  <section class="products-section" id="products">
+    <div class="container">
+      <div class="section-header">
+        <p class="section-label">Sản Phẩm Nổi Bật</p>
+        <h2 class="section-title">Thiết Kế <em>Độc Quyền</em></h2>
+      </div>
+
+      <div class="product-filter">
+        <button class="filter-btn active" data-filter="all" id="filter-all">Tất Cả</button>
+        <button class="filter-btn" data-filter="nam" id="filter-nam">Nam Giới</button>
+        <button class="filter-btn" data-filter="nu" id="filter-nu">Nữ Giới</button>
+        <button class="filter-btn" data-filter="unisex" id="filter-unisex">Unisex</button>
+      </div>
+
+      <div class="products-grid" id="products-grid">
+        <!-- Products injected by JS -->
+      </div>
+
+      <div class="load-more-wrap">
+        <button class="btn-load-more" id="btn-load-more">Xem Thêm Sản Phẩm</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== BANNER 3D ===== -->
+  <section class="banner-3d-section">
+    <div class="banner-3d-bg"></div>
+    <div class="banner-3d-content">
+      <div class="banner-3d-scene">
+        <div class="rotating-cube">
+          <div class="cube-face front">P&amp;G</div>
+          <div class="cube-face back">LUXURY</div>
+          <div class="cube-face left">STYLE</div>
+          <div class="cube-face right">2026</div>
+          <div class="cube-face top">FASHION</div>
+          <div class="cube-face bottom">VIETNAM</div>
+        </div>
+      </div>
+      <div class="banner-3d-text">
+        <h2>Bộ Sưu Tập <span>Thu Đông 2026</span></h2>
+        <p>Những thiết kế tinh tế phản ánh bản sắc của người thành đạt hiện đại. Chất liệu nhập khẩu cao cấp, đường cắt may chuẩn Âu.</p>
+        <a href="#products" class="btn-primary">Mua Ngay – Giảm 20%</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FEATURES ===== -->
+  <section class="features-section">
+    <div class="container">
+      <div class="features-grid">
+        <div class="feature-card" id="feat-1">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h4>Chất Lượng Đảm Bảo</h4>
+          <p>100% chất liệu cao cấp nhập khẩu, bảo hành 2 năm</p>
+        </div>
+        <div class="feature-card" id="feat-2">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </div>
+          <h4>Giao Hàng Toàn Quốc</h4>
+          <p>Miễn phí giao hàng cho đơn từ 500.000đ</p>
+        </div>
+        <div class="feature-card" id="feat-3">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <h4>Tư Vấn 24/7</h4>
+          <p>Đội ngũ tư vấn thời trang chuyên nghiệp</p>
+        </div>
+        <div class="feature-card" id="feat-4">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </div>
+          <h4>Đổi Trả Dễ Dàng</h4>
+          <p>Đổi trả trong vòng 30 ngày không cần lý do</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ABOUT SECTION ===== -->
+  <section class="about-section" id="about">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-visual">
+          <div class="about-3d-card">
+            <div class="about-card-inner">
+              <div class="about-card-front">
+                <img src="logo.jpg" alt="Phong & GROUP" />
+              </div>
+              <div class="about-card-back">
+                <h3>Phong & GROUP</h3>
+                <p>Công Ty Tinh 1 Thành Viên</p>
+                <div class="about-divider"></div>
+                <p>Thành lập năm 2015</p>
+                <p>Hà Nội, Việt Nam</p>
+              </div>
+            </div>
+          </div>
+          <div class="about-floating-badges">
+            <div class="floating-badge badge-1">⭐ Top 1 VN</div>
+            <div class="floating-badge badge-2">🏆 Award 2025</div>
+            <div class="floating-badge badge-3">💎 Premium</div>
+          </div>
+        </div>
+
+        <div class="about-content">
+          <p class="section-label">Về Chúng Tôi</p>
+          <h2 class="section-title">Câu Chuyện Của <em>Phong & GROUP</em></h2>
+          <p class="about-desc">Được thành lập vào năm 2015 tại Hà Nội, <strong>Phong & GROUP – Công Ty Tinh 1 Thành Viên</strong> đã không ngừng phát triển thành một trong những thương hiệu thời trang cao cấp hàng đầu Việt Nam.</p>
+          <p class="about-desc">Chúng tôi tin rằng thời trang không chỉ là quần áo — đó là ngôn ngữ của sự thành đạt, cá tính và đẳng cấp. Mỗi sản phẩm được thiết kế với tình yêu và sự tỉ mỉ tuyệt vời.</p>
+
+          <div class="about-values">
+            <div class="value-item">
+              <span class="value-icon">✦</span>
+              <div>
+                <h4>Tinh Tế</h4>
+                <p>Từng đường kim mũi chỉ được thực hiện với sự cẩn thận tuyệt vời</p>
+              </div>
+            </div>
+            <div class="value-item">
+              <span class="value-icon">✦</span>
+              <div>
+                <h4>Bền Vững</h4>
+                <p>Cam kết sử dụng nguyên liệu thân thiện với môi trường</p>
+              </div>
+            </div>
+            <div class="value-item">
+              <span class="value-icon">✦</span>
+              <div>
+                <h4>Đẳng Cấp</h4>
+                <p>Chất lượng sánh ngang các thương hiệu quốc tế</p>
+              </div>
+            </div>
+          </div>
+          <a href="#contact" class="btn-primary">Liên Hệ Với Chúng Tôi</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TESTIMONIALS ===== -->
+  <section class="testimonials-section">
+    <div class="container">
+      <div class="section-header">
+        <p class="section-label">Khách Hàng Nói Gì</p>
+        <h2 class="section-title">Đánh Giá <em>Thực Tế</em></h2>
+      </div>
+      <div class="testimonials-slider" id="testimonials-slider">
+        <div class="testimonials-track" id="testimonials-track">
+          <div class="testimonial-card">
+            <div class="testimonial-stars">★★★★★</div>
+            <p>"Chất lượng vải tuyệt vời, đường may cực kỳ tinh tế. Tôi đã mua blazer từ Phong & GROUP và nhận được rất nhiều lời khen ngợi tại văn phòng."</p>
+            <div class="testimonial-author">
+              <div class="author-avatar" style="background: linear-gradient(135deg, #c9a227, #f0d060);">T</div>
+              <div><strong>Nguyễn Văn Tuấn</strong><span>Giám đốc kinh doanh – Hà Nội</span></div>
+            </div>
+          </div>
+          <div class="testimonial-card">
+            <div class="testimonial-stars">★★★★★</div>
+            <p>"Dịch vụ tư vấn rất nhiệt tình, giao hàng nhanh. Chiếc đầm dạ hội tôi mua mặc đến tiệc cưới ai cũng hỏi mua ở đâu!"</p>
+            <div class="testimonial-author">
+              <div class="author-avatar" style="background: linear-gradient(135deg, #8b1a4a, #c94a7a);">L</div>
+              <div><strong>Trần Thị Lan</strong><span>Kiến trúc sư – TP.HCM</span></div>
+            </div>
+          </div>
+          <div class="testimonial-card">
+            <div class="testimonial-stars">★★★★★</div>
+            <p>"Đã mua nhiều bộ vest từ đây. Kiểu dáng hiện đại, sang trọng nhưng vẫn thoải mái khi mặc cả ngày. Sẽ tiếp tục ủng hộ!"</p>
+            <div class="testimonial-author">
+              <div class="author-avatar" style="background: linear-gradient(135deg, #0d3b7a, #1a6abf);">P</div>
+              <div><strong>Lê Minh Phúc</strong><span>Luật sư – Đà Nẵng</span></div>
+            </div>
+          </div>
+          <div class="testimonial-card">
+            <div class="testimonial-stars">★★★★★</div>
+            <p>"Tôi đặc biệt ấn tượng với chương trình đổi trả. Mua sắm online mà cảm giác an tâm như mua trực tiếp tại cửa hàng."</p>
+            <div class="testimonial-author">
+              <div class="author-avatar" style="background: linear-gradient(135deg, #1a4a1a, #2e8b2e);">H</div>
+              <div><strong>Phạm Thị Hương</strong><span>Bác sĩ – Cần Thơ</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="testimonials-nav">
+          <button id="prev-testimonial" aria-label="Trước">‹</button>
+          <div class="testimonials-dots" id="testimonials-dots"></div>
+          <button id="next-testimonial" aria-label="Sau">›</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== NEWSLETTER ===== -->
+  <section class="newsletter-section">
+    <div class="newsletter-bg"></div>
+    <div class="container">
+      <div class="newsletter-content">
+        <div class="newsletter-icon">✉</div>
+        <h2>Đăng Ký Nhận <em>Ưu Đãi</em></h2>
+        <p>Nhận ngay voucher giảm 15% cho đơn hàng đầu tiên và thông báo về các bộ sưu tập mới nhất</p>
+        <form class="newsletter-form" id="newsletter-form">
+          <input type="email" id="newsletter-email" placeholder="Nhập email của bạn..." required />
+          <button type="submit" id="newsletter-submit">Đăng Ký</button>
+        </form>
+        <p class="newsletter-note">✓ Không spam. Hủy đăng ký bất cứ lúc nào.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CONTACT SECTION ===== -->
+  <section class="contact-section" id="contact">
+    <div class="container">
+      <div class="section-header">
+        <p class="section-label">Liên Hệ</p>
+        <h2 class="section-title">Chúng Tôi <em>Luôn Sẵn Sàng</em></h2>
+      </div>
+      <div class="contact-grid">
+        <div class="contact-info">
+          <div class="contact-item" id="contact-address">
+            <div class="contact-icon">📍</div>
+            <div>
+              <h4>Địa Chỉ</h4>
+              <p>123 Đường Thời Trang, Quận Hoàn Kiếm, Hà Nội, Việt Nam</p>
+            </div>
+          </div>
+          <div class="contact-item" id="contact-phone">
+            <div class="contact-icon">📞</div>
+            <div>
+              <h4>Điện Thoại</h4>
+              <p>+84 (0) 901 234 567</p>
+              <p>+84 (0) 901 234 568</p>
+            </div>
+          </div>
+          <div class="contact-item" id="contact-email">
+            <div class="contact-icon">📧</div>
+            <div>
+              <h4>Email</h4>
+              <p>info@phonggroup.vn</p>
+              <p>sales@phonggroup.vn</p>
+            </div>
+          </div>
+          <div class="contact-item" id="contact-hours">
+            <div class="contact-icon">⏰</div>
+            <div>
+              <h4>Giờ Làm Việc</h4>
+              <p>Thứ 2 – Thứ 6: 8:00 – 18:00</p>
+              <p>Thứ 7 – Chủ Nhật: 9:00 – 17:00</p>
+            </div>
+          </div>
+          <div class="social-links">
+            <a href="#" class="social-link" id="social-fb" aria-label="Facebook">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+            </a>
+            <a href="#" class="social-link" id="social-ig" aria-label="Instagram">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            </a>
+            <a href="#" class="social-link" id="social-tiktok" aria-label="TikTok">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.34 6.34 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V9.3a8.16 8.16 0 0 0 4.77 1.52V7.37a4.85 4.85 0 0 1-1-.68z"/></svg>
+            </a>
+            <a href="#" class="social-link" id="social-zalo" aria-label="Zalo">
+              <svg viewBox="0 0 24 24" fill="currentColor"><text x="4" y="17" font-size="12" font-weight="bold" font-family="sans-serif">Z</text></svg>
+            </a>
+          </div>
+        </div>
+
+        <form class="contact-form" id="contact-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="contact-name">Họ và Tên</label>
+              <input type="text" id="contact-name" placeholder="Nguyễn Văn A" required />
+            </div>
+            <div class="form-group">
+              <label for="contact-phone-input">Số Điện Thoại</label>
+              <input type="tel" id="contact-phone-input" placeholder="0901 234 567" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="contact-email-input">Email</label>
+            <input type="email" id="contact-email-input" placeholder="email@example.com" required />
+          </div>
+          <div class="form-group">
+            <label for="contact-subject">Chủ Đề</label>
+            <select id="contact-subject">
+              <option value="">Chọn chủ đề...</option>
+              <option value="tu-van">Tư vấn sản phẩm</option>
+              <option value="don-hang">Hỏi về đơn hàng</option>
+              <option value="doi-tra">Đổi trả hàng</option>
+              <option value="hop-tac">Hợp tác kinh doanh</option>
+              <option value="khac">Khác</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="contact-message">Tin Nhắn</label>
+            <textarea id="contact-message" rows="4" placeholder="Nhập nội dung tin nhắn..."></textarea>
+          </div>
+          <button type="submit" class="btn-primary btn-full" id="contact-submit">Gửi Tin Nhắn ✦</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="footer-top">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <div class="footer-logo">
+              <img src="logo.jpg" alt="Phong & GROUP" />
+              <div>
+                <span class="footer-brand-name">PHONG & GROUP</span>
+                <span class="footer-brand-sub">Công Ty Tinh 1 Thành Viên</span>
+              </div>
+            </div>
+            <p class="footer-tagline">Thời trang cao cấp — phong cách đỉnh cao. Chúng tôi tạo ra những trang phục không chỉ để mặc, mà để tỏa sáng.</p>
+            <div class="footer-cert">
+              <span>🏛️ MST: 0123456789</span>
+              <span>📋 ĐKKD: Sở KH&ĐT Hà Nội</span>
+            </div>
+          </div>
+
+          <div class="footer-col">
+            <h4>Sản Phẩm</h4>
+            <ul>
+              <li><a href="#products">Vest Nam Cao Cấp</a></li>
+              <li><a href="#products">Đầm Nữ Dạ Hội</a></li>
+              <li><a href="#products">Áo Blazer</a></li>
+              <li><a href="#products">Bộ Công Sở</a></li>
+              <li><a href="#products">Phụ Kiện</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4>Hỗ Trợ</h4>
+            <ul>
+              <li><a href="#contact">Hướng Dẫn Chọn Size</a></li>
+              <li><a href="#contact">Chính Sách Đổi Trả</a></li>
+              <li><a href="#contact">Chính Sách Bảo Hành</a></li>
+              <li><a href="#contact">Phương Thức Thanh Toán</a></li>
+              <li><a href="#contact">Câu Hỏi Thường Gặp</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4>Cửa Hàng</h4>
+            <ul>
+              <li>🏪 Hà Nội: 123 Hoàn Kiếm</li>
+              <li>🏪 TP.HCM: 456 Quận 1</li>
+              <li>🏪 Đà Nẵng: 789 Ngũ Hành Sơn</li>
+            </ul>
+            <div class="footer-app">
+              <p>Tải ứng dụng:</p>
+              <div class="app-badges">
+                <a href="#" id="app-store">App Store</a>
+                <a href="#" id="google-play">Google Play</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container">
+        <p>© 2026 <strong>Phong & GROUP – Công Ty Tinh 1 Thành Viên</strong>. Tất cả quyền được bảo lưu.</p>
+        <div class="footer-links">
+          <a href="#">Điều Khoản Sử Dụng</a>
+          <a href="#">Chính Sách Bảo Mật</a>
+          <a href="#">Cookie</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===== BACK TO TOP ===== -->
+  <button class="back-to-top" id="back-to-top" aria-label="Về đầu trang">↑</button>
+
+  <!-- ===== TOAST NOTIFICATION ===== -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ===== PRODUCT MODAL ===== -->
+  <div class="product-modal" id="product-modal">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-content">
+      <button class="modal-close" id="modal-close">✕</button>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<h2><strong>1. Bối cảnh nghiệp vụ</strong></h2>
+<p><img alt="Màn hình danh sách phát báo tổng thời lượng ngắn hơn thực tế và chọn sai bài dài nhất." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-07-danh-sach-lien-ket/bai-05/minh_hoa.png" /></p>
+<p><em>Màn hình danh sách phát báo tổng thời lượng ngắn hơn thực tế và chọn sai bài dài nhất.</em></p>
+<p>Bạn là kỹ sư phần mềm trong nhóm xây dựng tính năng danh sách phát của ứng dụng nghe nhạc Zing MP3.</p>
+<p>Đầu màn hình danh sách phát có một dòng thống kê: tổng thời lượng của cả danh sách và bài dài nhất. Danh sách phát được lưu bằng <strong>danh sách liên kết đơn</strong>; mỗi node giữ một chuỗi theo định dạng:</p>
+<pre><code>&quot;MÃ_BÀI - SỐ_GIÂY&quot;&#10;</code></pre>
+<p>Ví dụ danh sách phát dùng để kiểm tra:</p>
+<pre><code>&quot;ZM001 - 215&quot;  -&gt;  &quot;ZM002 - 95&quot;  -&gt;  &quot;ZM003 - 248&quot;  -&gt;  &quot;ZM004 - 185&quot;  -&gt;  None&#10;</code></pre>
+<p>Hệ thống cần ba hàm:</p>
+<ul>
+<li><code>total_seconds(playlist)</code>: tổng số giây của <strong>mọi</strong> bài. Danh sách rỗng thì tổng là 0.</li>
+<li><code>longest_song(playlist)</code>: chuỗi của bài có số giây lớn nhất; hai bài bằng nhau thì lấy bài đứng trước; danh sách rỗng trả về <code>None</code>.</li>
+<li><code>format_duration(seconds)</code>: đổi số giây thành chuỗi <code>"phút:giây"</code>, phần giây luôn đủ hai chữ số. Ví dụ 185 giây là <code>"3:05"</code>, 60 giây là <code>"1:00"</code>, 0 giây là <code>"0:00"</code>.</li>
+</ul>
+<p>Với danh sách trên: 215 + 95 + 248 + 185 = 743 giây, tức 12 phút 23 giây; bài dài nhất là <code>ZM003</code> với 248 giây.</p>
+<p>Kết quả đúng cần hiển thị:</p>
+<pre><code>Tổng thời lượng: 12:23&#10;Bài dài nhất: ZM003 - 248&#10;Thời lượng bài ZM004: 3:05&#10;Tổng thời lượng danh sách mới: 0:00&#10;Bài dài nhất của danh sách mới: None&#10;</code></pre>
+<h2><strong>2. Vấn đề hiện tại</strong></h2>
+<p>Người nghe phản ánh: tổng thời lượng hiện ra <strong>ngắn hơn</strong> thời gian nghe thật; bài được gắn nhãn "dài nhất" lại là một bài rất ngắn; có bài hiện thời lượng <code>3:5</code>; và mở một danh sách phát mới tạo thì màn hình <strong>bị treo</strong>.</p>
+<p>Lập trình viên trước chưa chú ý bốn điều:</p>
+<ul>
+<li>Duyệt danh sách liên kết phải bắt đầu từ <code>head</code>. Bắt đầu từ <code>head.next</code> là bỏ sót bài đầu tiên.</li>
+<li>Phần số giây lấy ra bằng <code>split(" - ")</code> là một <strong>chuỗi</strong>. So sánh hai chuỗi là so từng ký tự từ trái sang, nên <code>"95" &gt; "248"</code> cho kết quả <code>True</code>. Muốn so theo giá trị số phải đổi sang <code>int</code>.</li>
+<li>Phần giây nhỏ hơn 10 phải được thêm số 0 đứng trước.</li>
+<li>Danh sách rỗng có <code>head</code> là <code>None</code>; mọi hàm phải xử lý trường hợp này trước khi gọi <code>.next</code> hay <code>.value</code>.</li>
+</ul>
+<h2><strong>3. Mã nguồn hiện tại (Legacy Code)</strong></h2>
+<p>Tệp <code>thoi_luong.py</code> trong thư mục khởi đầu có sẵn lớp <code>Node</code>, lớp <code>Playlist</code> (các phương thức <code>add_first</code>, <code>add_last</code>, <code>find</code>, <code>to_text</code> đã đúng, không cần sửa). Phần cần xem xét là ba hàm thống kê và đoạn chạy thử:</p>
+<pre><code>def total_seconds(playlist):&#10;    # Tổng số giây của mọi bài trong danh sách phát&#10;    total = 0&#10;    current = playlist.head.next&#10;    while current is not None:&#10;        total += int(current.value.split(&quot; - &quot;)[1])&#10;        current = current.next&#10;    return total&#10;&#10;&#10;def longest_song(playlist):&#10;    # Bài có thời lượng dài nhất; bằng nhau thì lấy bài đứng trước; danh sách rỗng trả None&#10;    best = playlist.head&#10;    current = playlist.head.next&#10;    while current is not None:&#10;        if current.value.split(&quot; - &quot;)[1] &gt; best.value.split(&quot; - &quot;)[1]:&#10;            best = current&#10;        current = current.next&#10;    return best.value&#10;&#10;&#10;def format_duration(seconds):&#10;    # Đổi số giây thành chuỗi &quot;phút:giây&quot;, phần giây luôn có hai chữ số&#10;    minutes = seconds // 60&#10;    rest = seconds % 60&#10;    return str(minutes) + &quot;:&quot; + str(rest)&#10;&#10;&#10;playlist = Playlist()&#10;for song in [&quot;ZM001 - 215&quot;, &quot;ZM002 - 95&quot;, &quot;ZM003 - 248&quot;, &quot;ZM004 - 185&quot;]:&#10;    playlist.add_last(song)&#10;print(&quot;Tổng thời lượng:&quot;, format_duration(total_seconds(playlist)))&#10;print(&quot;Bài dài nhất:&quot;, longest_song(playlist))&#10;print(&quot;Thời lượng bài ZM004:&quot;, format_duration(185))&#10;&#10;# Danh sách mới tạo, chưa có bài nào&#10;empty = Playlist()&#10;print(&quot;Tổng thời lượng danh sách mới:&quot;, format_duration(total_seconds(empty)))&#10;print(&quot;Bài dài nhất của danh sách mới:&quot;, longest_song(empty))&#10;&#10;</code></pre>
+<p>Kết quả hiển thị trên Console:</p>
+<pre><code>Tổng thời lượng: 8:48&#10;Bài dài nhất: ZM002 - 95&#10;Thời lượng bài ZM004: 3:5&#10;Traceback (most recent call last):&#10;  ...&#10;    current = playlist.head.next&#10;AttributeError: 'NoneType' object has no attribute 'next'&#10;</code></pre>
+<p>Chương trình dừng ở dòng tính tổng thời lượng của danh sách mới. Trước đó, cả ba dòng đã in đều sai so với kết quả đúng: tổng thời lượng là <code>8:48</code> thay vì <code>12:23</code>, bài dài nhất là <code>ZM002 - 95</code> thay vì <code>ZM003 - 248</code>, thời lượng 185 giây hiện là <code>3:5</code> thay vì <code>3:05</code>.</p>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm của nhóm, hãy thực hiện:</p>
+<p><strong>(1) Phân tích lỗi</strong> (trả lời vào <code>PHAN_TICH.md</code>)</p>
+<ul>
+<li>Tổng <code>8:48</code> là bao nhiêu giây? So với 743 giây thì thiếu đúng số giây của bài nào? Từ đó suy ra vòng lặp của <code>total_seconds</code> bắt đầu từ node nào.</li>
+<li>Sửa dòng khởi tạo biến <code>current</code> trong <code>total_seconds</code>. Sau khi sửa, hàm chạy trên danh sách rỗng trả về gì, có còn báo lỗi không?</li>
+<li>Trong <code>longest_song</code>, hai giá trị được đem so sánh thuộc kiểu dữ liệu gì? Vì sao <code>"95" &gt; "248"</code> lại là <code>True</code>?</li>
+<li>Với cách so sánh hiện tại, bài nào được chọn nếu danh sách là <code>"ZM001 - 95"</code>, <code>"ZM002 - 1000"</code>? Viết lại phép so sánh cho đúng.</li>
+<li>Khi hai bài cùng số giây, mã hiện tại (sau khi sửa phép so sánh) giữ bài đứng trước hay đứng sau? Vì sao?</li>
+<li><code>longest_song</code> cần thêm kiểm tra gì để danh sách rỗng trả về <code>None</code>?</li>
+<li>Vì sao <code>format_duration(185)</code> ra <code>3:5</code>? Nêu một cách để phần giây luôn đủ hai chữ số.</li>
+<li>Ba hàm này có làm thay đổi danh sách phát không? Big-O thời gian của <code>total_seconds</code> và <code>longest_song</code> là gì (n là số bài)?</li>
+</ul>
+<p><strong>(2) Sửa lỗi</strong></p>
+<ul>
+<li>Sửa ba hàm <code>total_seconds</code>, <code>longest_song</code>, <code>format_duration</code> trong <code>thoi_luong.py</code>. Không đổi tên hàm; không chép các bài sang list Python để tính.</li>
+<li>Chạy <code>python thoi_luong.py</code> phải cho đúng kết quả:</li>
+</ul>
+<pre><code>Tổng thời lượng: 12:23&#10;Bài dài nhất: ZM003 - 248&#10;Thời lượng bài ZM004: 3:05&#10;Tổng thời lượng danh sách mới: 0:00&#10;Bài dài nhất của danh sách mới: None&#10;</code></pre>
+<ul>
+<li>Chạy <code>pytest -q</code> phải xanh cả 6 test.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session07_Ex05</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-07-danh-sach-lien-ket/bai-05">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-07-danh-sach-lien-ket/bai-05</a> rồi chép các tệp vào kho: <code>thoi_luong.py</code>, <code>test_thoi_luong.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, sửa mã trong tệp mã nguồn.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>

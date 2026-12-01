@@ -1,0 +1,90 @@
+<h2><strong>1. Bối cảnh &amp; Vấn đề</strong></h2>
+<p><img alt="Người nghe bấm &quot;Không phát ca sĩ này&quot;: mọi bài của ca sĩ đó phải rời khỏi danh sách phát." src="https://raw.githubusercontent.com/cuongtm191221/it301-bai-tap-ve-nha/main/session-07-danh-sach-lien-ket/bai-12/minh_hoa.png" /></p>
+<p><em>Người nghe bấm "Không phát ca sĩ này": mọi bài của ca sĩ đó phải rời khỏi danh sách phát.</em></p>
+<p>Trong ứng dụng nghe nhạc Zing MP3, khi đang nghe một danh sách phát, người nghe có thể bấm <strong>"Không phát ca sĩ này"</strong>. Hệ thống phải bỏ <strong>mọi bài</strong> của ca sĩ đó khỏi danh sách phát, các bài còn lại giữ nguyên thứ tự.</p>
+<ul>
+<li>Mỗi bài trong danh sách phát được lưu dưới dạng chuỗi:</li>
+</ul>
+<pre><code>&quot;MÃ_BÀI - TÊN_BÀI - CA_SĨ&quot;&#10;</code></pre>
+<ul>
+<li>Ví dụ một danh sách phát có sáu bài (tên ca sĩ trong bài là tên giả định):</li>
+</ul>
+<pre><code>ZM001 - Bình minh trên phố - Hoàng Lan&#10;ZM002 - Mưa đêm - Hoàng Lan&#10;ZM003 - Đường về nhà - Minh Khôi&#10;ZM004 - Phố cũ - Hoàng Lan&#10;ZM005 - Gió qua thềm - Thu An&#10;ZM006 - Ngày nắng - Thu An&#10;</code></pre>
+<p>Danh sách phát được lưu bằng <strong>danh sách liên kết đơn có <code>head</code>, <code>tail</code>, <code>size</code></strong>. Bỏ một bài thì các buổi học đã làm; khó ở đây là bỏ <strong>nhiều bài trong một lần duyệt</strong>: các bài của cùng một ca sĩ có thể đứng liền nhau, đứng ngay đầu, đứng ở cuối, hoặc chiếm cả danh sách.</p>
+<p>Bạn được giao viết lớp <code>ArtistPlaylist</code> cho tính năng này.</p>
+<h2><strong>2. Yêu cầu nghiệp vụ</strong></h2>
+<p>Lớp <code>ArtistPlaylist</code> (khung có sẵn trong <code>loc_ca_si.py</code>) cần bốn chức năng.</p>
+<p><strong>2.1. Thêm bài vào cuối: <code>add_song(code, title, artist)</code></strong></p>
+<p>Hệ thống cần:</p>
+<ul>
+<li>Xóa khoảng trắng hai đầu của mã bài, tên bài, tên ca sĩ.</li>
+<li>Chuyển mã bài thành chữ hoa; chuyển tên ca sĩ về dạng viết hoa chữ cái đầu mỗi từ (phương thức <code>title()</code> của chuỗi).</li>
+<li>Ghép thành chuỗi <code>"MÃ_BÀI - TÊN_BÀI - CA_SĨ"</code>, thêm vào <strong>cuối</strong> danh sách phát trong O(1) và trả về:</li>
+</ul>
+<pre><code>Đã thêm: ZM001 - Bình minh trên phố - Hoàng Lan&#10;</code></pre>
+<p><strong>2.2. Đếm số bài của một ca sĩ: <code>count_by_artist(artist)</code></strong></p>
+<p>Chuẩn hóa tên ca sĩ như mục 2.1 rồi trả về <strong>một số nguyên</strong>: số bài của ca sĩ đó trong danh sách phát. Với ví dụ ở mục 1, <code>count_by_artist("Hoàng Lan")</code> trả về <code>3</code>. Ca sĩ không có bài nào, hoặc danh sách trống, trả về <code>0</code>.</p>
+<p>Gợi ý về dữ liệu: tên ca sĩ là phần thứ ba khi tách chuỗi của node theo <code>" - "</code>.</p>
+<p><strong>2.3. Bỏ mọi bài của một ca sĩ: <code>remove_by_artist(artist)</code></strong></p>
+<p>Chuẩn hóa tên ca sĩ, gỡ mọi node có ca sĩ đó <strong>trong một lần duyệt</strong> (O(n)), giữ nguyên thứ tự các bài còn lại và trả về:</p>
+<pre><code>Đã bỏ 3 bài của Hoàng Lan.&#10;</code></pre>
+<p><strong>2.4. Hiển thị danh sách phát: <code>to_lines()</code></strong></p>
+<p>Trả về một list các dòng, đánh số từ 1:</p>
+<pre><code>1. ZM003 - Đường về nhà - Minh Khôi&#10;2. ZM005 - Gió qua thềm - Thu An&#10;3. ZM006 - Ngày nắng - Thu An&#10;</code></pre>
+<p>Nếu danh sách phát không có bài nào, trả về list chỉ có một dòng:</p>
+<pre><code>Danh sách phát đang trống.&#10;</code></pre>
+<p>Sau mọi chức năng, <code>size</code> phải bằng đúng số bài, <code>tail</code> phải là node cuối (hoặc <code>None</code> khi danh sách rỗng) và <code>tail.next</code> phải là <code>None</code>.</p>
+<h2><strong>3. Edge Cases (Bẫy dữ liệu)</strong></h2>
+<p><strong>Bẫy 1 — Tên ca sĩ viết không thống nhất</strong></p>
+<ul>
+<li>Gọi <code>add_song("  zm002 ", " Mưa đêm ", "  hoàng lan ")</code>, hệ thống vẫn phải lưu và trả về đúng chuẩn:</li>
+</ul>
+<pre><code>Đã thêm: ZM002 - Mưa đêm - Hoàng Lan&#10;</code></pre>
+<ul>
+<li>Khi đếm và khi bỏ, <code>" HOÀNG LAN "</code>, <code>"hoàng lan"</code> và <code>"Hoàng Lan"</code> đều là cùng một ca sĩ. Thông báo trả về luôn dùng tên đã chuẩn hóa.</li>
+</ul>
+<p><strong>Bẫy 2 — Nhiều bài liền nhau, kể cả ở đầu danh sách</strong></p>
+<ul>
+<li>Với ví dụ ở mục 1, hai bài đầu <code>ZM001</code>, <code>ZM002</code> đều của Hoàng Lan. Sau khi bỏ, <code>head</code> phải là <code>ZM003</code>. Lỗi thường gặp: vừa gỡ một node xong lại bước tiếp sang node sau, nên bài đứng liền sau bài vừa bỏ không được kiểm tra và còn sót lại.</li>
+</ul>
+<p><strong>Bẫy 3 — Bài bị bỏ nằm ở cuối, rồi thêm bài mới</strong></p>
+<ul>
+<li>Với ví dụ ở mục 1, bỏ các bài của Thu An (<code>ZM005</code>, <code>ZM006</code>) thì <code>tail</code> phải lùi về <code>ZM004</code>. Sau đó gọi <code>add_song("ZM007", "Đêm thành phố", "Minh Khôi")</code>, bài <code>ZM007</code> phải nằm ngay sau <code>ZM004</code>.</li>
+</ul>
+<p><strong>Bẫy 4 — Mọi bài trong danh sách đều của ca sĩ đó</strong></p>
+<ul>
+<li>Danh sách chỉ có hai bài của Hoàng Lan. Sau khi bỏ, hệ thống không được báo lỗi; <code>head</code> và <code>tail</code> đều là <code>None</code>, <code>size</code> là 0, và thêm bài mới sau đó vẫn hoạt động. Hệ thống trả về:</li>
+</ul>
+<pre><code>Đã bỏ 2 bài của Hoàng Lan.&#10;</code></pre>
+<p><strong>Bẫy 5 — Ca sĩ không có bài nào</strong></p>
+<ul>
+<li>Gọi <code>remove_by_artist("Lê Vy")</code> (kể cả khi danh sách trống), danh sách giữ nguyên và hệ thống trả về:</li>
+</ul>
+<pre><code>Không có bài nào của Lê Vy.&#10;</code></pre>
+<p><strong>Kịch bản chạy thử.</strong> Chạy <code>python loc_ca_si.py</code> (đoạn chạy thử có sẵn ở cuối tệp) phải in ra đúng:</p>
+<pre><code>Đã thêm: ZM001 - Bình minh trên phố - Hoàng Lan&#10;Đã thêm: ZM002 - Mưa đêm - Hoàng Lan&#10;Đã thêm: ZM003 - Đường về nhà - Minh Khôi&#10;Đã thêm: ZM004 - Phố cũ - Hoàng Lan&#10;Đã thêm: ZM005 - Gió qua thềm - Thu An&#10;Đã thêm: ZM006 - Ngày nắng - Thu An&#10;Số bài của Hoàng Lan: 3&#10;Đã bỏ 3 bài của Hoàng Lan.&#10;1. ZM003 - Đường về nhà - Minh Khôi&#10;2. ZM005 - Gió qua thềm - Thu An&#10;3. ZM006 - Ngày nắng - Thu An&#10;Không có bài nào của Hoàng Lan.&#10;Đã bỏ 2 bài của Thu An.&#10;Số bài: 1 | bài cuối: ZM003 - Đường về nhà - Minh Khôi&#10;Đã thêm: ZM007 - Đêm thành phố - Minh Khôi&#10;Đã bỏ 2 bài của Minh Khôi.&#10;Danh sách phát đang trống.&#10;</code></pre>
+<h2><strong>4. Yêu cầu</strong></h2>
+<p>Với vai trò kỹ sư phần mềm, bạn phải thực hiện đầy đủ hai phần sau:</p>
+<p><strong>(1) Phân tích và thiết kế giải pháp (bắt buộc, viết vào <code>PHAN_TICH.md</code>)</strong></p>
+<ul>
+<li>Phân tích Input/Output: với từng chức năng, nêu dữ liệu đầu vào (kiểu dữ liệu) và giá trị trả về trong trường hợp thường và trong từng bẫy.</li>
+<li>Đề xuất giải pháp cho <code>remove_by_artist</code>: khi duyệt cần giữ node nào? Sau khi gỡ một node, con trỏ duyệt có bước tiếp không, vì sao? Các bài ở đầu danh sách được xử lý thế nào? <code>tail</code> được xác định lại ở đâu?</li>
+<li>Chạy tay giải pháp của bạn trên ví dụ ở mục 1 khi bỏ các bài của Hoàng Lan: lập bảng ghi lại, sau từng bước, con trỏ duyệt đang ở node nào và danh sách đang ra sao.</li>
+<li>Thiết kế thuật toán: viết mã giả hoặc mô tả các bước của <code>remove_by_artist</code>.</li>
+<li>Chi phí: ghi Big-O thời gian của bốn chức năng, n là số bài. Nếu gọi nhiều lần thao tác "tìm và bỏ một bài" thì tốn bao nhiêu trong trường hợp xấu nhất?</li>
+</ul>
+<p><strong>(2) Triển khai code</strong></p>
+<ul>
+<li>Viết thân bốn phương thức trong <code>loc_ca_si.py</code>. Được viết thêm phương thức phụ. Không đổi tên lớp, tên phương thức, tham số.</li>
+<li>Không dùng list Python để lưu danh sách phát, không tạo danh sách liên kết mới để chép các bài được giữ lại: phải gỡ node ngay trên danh sách đang có.</li>
+<li>Xử lý đủ 5 bẫy ở mục 3; <code>python loc_ca_si.py</code> in đúng kịch bản chạy thử; <code>pytest -q</code> xanh cả 8 test.</li>
+<li>Mã sạch, dễ đọc, tên biến theo snake_case, có chú thích ở những chỗ sửa liên kết.</li>
+</ul>
+<h2><strong>5. Quy định nộp bài</strong></h2>
+<ol>
+<li>Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu <code>[Tên Lớp]_IT301_Session07_Ex12</code>.</li>
+<li>Tải thư mục khởi đầu tại <a href="https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-07-danh-sach-lien-ket/bai-12">https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-07-danh-sach-lien-ket/bai-12</a> rồi chép các tệp vào kho: <code>loc_ca_si.py</code>, <code>test_loc_ca_si.py</code>, <code>PHAN_TICH.md</code>.</li>
+<li>Điền phần phân tích vào <code>PHAN_TICH.md</code>, viết mã trong <code>loc_ca_si.py</code>.</li>
+<li>Mức AI của bài: AI-0 (tự làm, không dùng AI).</li>
+<li>Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.</li>
+</ol>
