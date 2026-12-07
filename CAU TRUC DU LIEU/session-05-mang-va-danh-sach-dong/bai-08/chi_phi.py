@@ -1,4 +1,16 @@
 """Ước lượng chi phí thao tác trên hàng đơn GrabFood trước khi chạy."""
+
+
+def _normalize_insert_index(n, i):
+    if i < 0:
+        i += n
+    if i < 0:
+        return 0
+    if i > n:
+        return n
+    return i
+
+
 def shift_cost(op, n, i=None):
     # Số tham chiếu phải dịch khi chạy thao tác op trên list n phần tử (Lesson 03).
     # op: "append", "pop_end" (pop()), "pop" (pop(i)), "insert" (insert(i, x)).
@@ -7,19 +19,24 @@ def shift_cost(op, n, i=None):
     if op in ("append", "pop_end"):
         return 0
     if op == "pop":
-        if not -n <= i < n:
+        if i is None or not -n <= i < n:
             raise ValueError("chỉ số không hợp lệ")
-        return n - i
+        idx = i + n if i < 0 else i
+        return n - idx - 1
     if op == "insert":
-        if i > n:
-            i = n
-        return n - i - 1
+        if i is None:
+            raise ValueError("chỉ số không hợp lệ")
+        idx = _normalize_insert_index(n, i)
+        return n - idx
     raise ValueError("thao tác không hỗ trợ")
 
 
 def queue_cost(n, k):
     # Tổng số tham chiếu phải dịch khi phục vụ k người đầu hàng bằng k lần pop(0), hàng ban đầu n người.
-    return k * shift_cost("pop", n, 0)
+    if n <= 0 or k <= 0:
+        return 0
+    steps = min(n, k)
+    return steps * (2 * n - steps - 1) // 2
 
 
 if __name__ == "__main__":

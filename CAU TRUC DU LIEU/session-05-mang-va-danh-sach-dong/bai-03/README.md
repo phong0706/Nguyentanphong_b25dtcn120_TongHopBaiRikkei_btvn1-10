@@ -1,128 +1,54 @@
-# Lỗi hàng chờ đặt xe GrabCar tại sân bay
+# Phân tích lỗi - Bài 3: Hàng chờ đặt xe GrabCar tại sân bay
 
-### 1. Bối cảnh nghiệp vụ
+## 1. Chạy tay kịch bản với mã hiện tại
 
-![Hành khách đến trước lại bị phục vụ sau cùng, hỏi vị trí trong hàng thì ứng dụng báo lỗi.](minh_hoa.png)
+Giả sử hàng đợi ban đầu rỗng: `[]`.
 
-*Hành khách đến trước lại bị phục vụ sau cùng, hỏi vị trí trong hàng thì ứng dụng báo lỗi.*
+1. `q.join("YC01")` -> hàng: `["YC01"]`
+2. `q.join("YC02")` -> hàng: `["YC01", "YC02"]`
+3. `q.join("YC03")` -> hàng: `["YC01", "YC02", "YC03"]`
+4. `q.join("YC04")` -> hàng: `["YC01", "YC02", "YC03", "YC04"]`
+5. `q.serve()` lần 1 -> gọi `self._items.pop()` lấy phần tử cuối `"YC04"` -> hàng còn: `["YC01", "YC02", "YC03"]`
+6. `q.serve()` lần 2 -> gọi `self._items.pop()` lấy phần tử cuối `"YC03"` -> hàng còn: `["YC01", "YC02"]`
+7. `q.position("YC04")` -> gọi `self._items.index("YC04")` -> **gây lỗi `ValueError: 'YC04' is not in list`** vì `"YC04"` đã bị lấy ra ở bước 5.
 
-Bạn là kỹ sư phần mềm trong nhóm vận hành điểm đón sân bay Tân Sơn Nhất của Grab.
+**Thao tác làm sai thứ tự phục vụ:**
+- Phương thức `serve()` đang dùng `self._items.pop()`, thao tác này lấy và xóa phần tử **cuối danh sách** (LIFO - vào sau ra trước), vi phạm quy định FIFO (ai đặt trước được phục vụ trước - lấy phần tử ở đầu hàng, chỉ số `0`).
 
-Hành khách xếp hàng **đặt xe** tại quầy; mỗi yêu cầu có một mã (`YC01`, `YC02`...). Quy định: **ai đặt trước được phục vụ trước**. Lớp `RideQueue` có các thao tác:
+## 2. Viết lại `serve()` và phân tích độ phức tạp (Big-O)
 
-- `join(code)`: thêm yêu cầu vào cuối hàng.
-- `serve()`: trả mã yêu cầu được phục vụ tiếp theo và xóa khỏi hàng; hàng rỗng trả `None`.
-- `position(code)`: **số thứ tự** của yêu cầu trong hàng, **đếm từ 1** (người đứng đầu là 1); không có mã đó trả `None`.
-- `cancel(code)`: hủy yêu cầu; trả `True` nếu hủy được, `False` nếu không có mã đó.
-- `size()`: số yêu cầu đang chờ.
+- Cách sửa theo quy định FIFO: kiểm tra nếu `not self._items` (hoặc `len(self._items) == 0`) thì trả về `None`; ngược lại trả về `self._items.pop(0)`.
+- **Độ phức tạp của `list.pop(0)`:** `O(n)` trong trường hợp xấu nhất (với `n` là số phần tử hiện có trong danh sách), do sau khi lấy phần tử đầu tiên (chỉ số `0`), Python phải dời `n - 1` phần tử còn lại sang trái một vị trí.
+- **Khi hàng có 300 người:** mỗi lần `serve()` phải dời tối đa khoảng `299` tham chiếu (rất nhanh trong thực tế, khoảng vài trăm bước dịch chuyển).
+- **Khi hàng có 200.000 người:** mỗi lần `serve()` phải dời tối đa gần `200.000` tham chiếu (`O(n)`). Nếu gọi `serve()` liên tục cho toàn bộ hàng (`n` lần), tổng chi phí sẽ là `O(n^2)` (xấp xỉ `2 * 10^10` thao tác dịch chuyển), gây trễ rõ rệt và dễ làm nghẽn xử lý ở giờ cao điểm.
 
-Màn hình ở quầy hiện "Bạn đứng thứ N" cho hành khách hỏi; hành khách đổi ý thì bấm hủy. Giờ cao điểm hàng có vài trăm người, nên mọi thao tác không được làm sập màn hình.
+## 3. Phân tích lỗi ở `position(code)`
 
-Mỗi lần màn hình hiện sai số thứ tự, hành khách lên quầy hỏi lại và hàng càng ùn. Ban quản lý sân bay đã nhắc nhở Grab về tình trạng chen hàng ở khu đón, nên nhóm cần bản sửa ngay trong tuần.
+- **Vì sao trả về số nhỏ hơn thực tế một đơn vị:** `list.index(code)` trả về **chỉ số (index)** đếm từ `0`, trong khi yêu cầu bài toán quy định **số thứ tự** đếm từ `1` (người đứng đầu ở index `0` có số thứ tự là `1`). Do đó cần cộng thêm `1` (`index + 1`).
+- **Khi mã không có trong hàng:** `self._items.index(code)` sẽ ném ra ngoại lệ `ValueError` thay vì trả về `None`.
 
-Kịch bản kiểm tra (đoạn cuối tệp): bốn yêu cầu vào hàng; phục vụ hai lượt; hỏi vị trí của YC04 và YC09; hủy YC03 và YC09; phục vụ thêm hai lượt.
+## 4. Phân tích lỗi ở `cancel(code)`
 
-Kết quả đúng cần hiển thị:
+- **Khi nào báo lỗi:** `self._items.remove(code)` sẽ ném ra `ValueError` khi `code` không tồn tại trong `self._items` (ví dụ: mã chưa từng vào hàng, mã đã bị phục vụ trước đó, hoặc mã đã bị hủy rồi).
+- **Cách sửa để trả về `False`:** kiểm tra sự tồn tại của `code` trong `self._items` trước khi xóa (ví dụ `if code not in self._items: return False`, sau đó gọi `self._items.remove(code)` và trả về `True`), hoặc dùng khối `try ... except ValueError: return False`.
 
-```plaintext
-Phục vụ: YC01 YC02
-Vị trí của YC04: 2
-Vị trí của YC09: None
-Hủy YC03: True | hủy YC09: False
-Phục vụ: YC04 | tiếp: None | còn lại: 0
-```
+## 5. Số phần tử xét trong trường hợp xấu nhất của `position` và `cancel` (bản sửa)
 
-### 2. Vấn đề hiện tại
+Giả sử danh sách có `n` phần tử:
+- **`position(code)`:** trong trường hợp xấu nhất (phần tử nằm ở cuối danh sách hoặc không tồn tại trong danh sách), thao tác duyệt/tìm kiếm xét tối đa **`n` phần tử** (độ phức tạp thời gian `O(n)`). (Nếu dùng `remove(code)` sau khi đã kiểm tra, thao tác cũng quét tối đa `n` phần tử để tìm và dời phần tử sau nó).
+- **`cancel(code)`:** trong trường hợp xấu nhất (mã nằm ở cuối danh sách hoặc không có trong danh sách), thao tác kiểm tra tồn tại và tìm vị trí để xóa xét tối đa **`n` phần tử** (độ phức tạp thời gian `O(n)`).
 
-Nhân viên quầy phản ánh:
+## 6. Bốn bộ dữ liệu thử và kết quả mong đợi
 
-- Hành khách **đặt sau cùng lại được phục vụ trước**; người đặt đầu tiên chờ mãi.
-- Hỏi vị trí của một mã thì màn hình hiện số nhỏ hơn thực tế một đơn vị, hoặc báo lỗi `ValueError`.
-- Bấm hủy một mã đã được phục vụ thì màn hình báo lỗi; phục vụ khi hàng đã hết cũng báo lỗi.
-
-Nhắc lại kiến thức (Lesson 03):
-
-- `pop()` lấy phần tử **cuối**, O(1); `pop(0)` lấy phần tử **đầu**, dồn n − 1 tham chiếu sang trái, O(n).
-- `in`, `index` xét từ đầu và dừng ở lần gặp đầu; `index` và `remove` báo `ValueError` khi không có giá trị. Muốn trả `None` hoặc `False` thì phải kiểm tra trước (hoặc bắt lỗi).
-- Chỉ số của list đếm từ 0, còn "số thứ tự" nói với người dùng đếm từ 1.
-- Chọn cấu trúc cho hàng chờ là cân nhắc chi phí của thao tác dùng nhiều nhất (Lesson 03, mục 3.1).
-
-### 3. Mã nguồn hiện tại (Legacy Code)
-
-Toàn bộ tệp `hang_cho.py` trong thư mục khởi đầu (đoạn cuối tệp là kịch bản chạy thử):
-
-```python
-"""Hàng chờ yêu cầu đặt xe GrabCar tại sân bay."""
-class RideQueue:
-    # Hàng chờ yêu cầu đặt xe: ai đặt trước được phục vụ trước.
-    # serve() trả mã yêu cầu được phục vụ, hàng rỗng trả None.
-    # position(code) là số thứ tự trong hàng, đếm từ 1; không có trả None.
-    # cancel(code) trả True nếu hủy được, False nếu không có mã đó.
-    def __init__(self):
-        self._items = []
-
-    def join(self, code):
-        self._items.append(code)
-
-    def serve(self):
-        return self._items.pop()
-
-    def position(self, code):
-        return self._items.index(code)
-
-    def cancel(self, code):
-        self._items.remove(code)
-        return True
-
-    def size(self):
-        return len(self._items)
-
-
-q = RideQueue()
-for code in ("YC01", "YC02", "YC03", "YC04"):
-    q.join(code)
-print("Phục vụ:", q.serve(), q.serve())
-print("Vị trí của YC04:", q.position("YC04"))
-print("Vị trí của YC09:", q.position("YC09"))
-print("Hủy YC03:", q.cancel("YC03"), "| hủy YC09:", q.cancel("YC09"))
-print("Phục vụ:", q.serve(), "| tiếp:", q.serve(), "| còn lại:", q.size())
-```
-
-Kết quả hiển thị trên Console:
-
-```plaintext
-Phục vụ: YC04 YC03
-Traceback (most recent call last):
-  ...
-    return self._items.index(code)
-ValueError: 'YC04' is not in list
-```
-
-Đối chiếu với kết quả đúng: hai lượt phục vụ đầu ra YC04, YC03 (người đến sau cùng); hỏi vị trí YC04 gây `ValueError` vì YC04 đã bị phục vụ, nên các dòng sau không được in.
-
-### 4. Yêu cầu
-
-Với vai trò kỹ sư phần mềm của nhóm, hãy thực hiện:
-
-**(1) Phân tích lỗi** (trả lời vào `PHAN_TICH.md`)
-
-- Chạy tay kịch bản với mã hiện tại: ghi nội dung hàng sau mỗi thao tác cho tới dòng gây lỗi. Thao tác nào làm sai thứ tự phục vụ?
-- Viết lại `serve` theo quy định. Thao tác list bạn dùng có Big-O là gì? Với hàng 300 người thì sao, với 200.000 người thì sao?
-- Vì sao `position` trả về số nhỏ hơn thực tế một đơn vị? Khi mã không có trong hàng thì chuyện gì xảy ra?
-- `cancel` báo lỗi khi nào? Sửa thế nào để trả `False`?
-- Trong `position` và `cancel` bản sửa, mỗi thao tác xét bao nhiêu phần tử trong trường hợp xấu nhất?
-- Ghi bốn bộ dữ liệu thử: hàng rỗng, hủy mã không có, mã đứng đầu, mã đứng cuối; kèm kết quả mong đợi.
-
-**(2) Sửa lỗi**
-
-- Sửa lớp `RideQueue` trong `hang_cho.py`. Không đổi tên lớp, phương thức, tham số và dạng giá trị trả về.
-- Chạy `python hang_cho.py` phải in đúng phần "Kết quả đúng cần hiển thị" ở mục 1.
-- Chạy `pytest -q` phải xanh cả 4 test.
-
-### 5. Quy định nộp bài
-
-1. Tạo một kho GitHub riêng cho bài này, đặt tên theo mẫu `[Tên Lớp]_IT301_Session05_Ex03`.
-2. Tải thư mục khởi đầu tại https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-05-mang-va-danh-sach-dong/bai-03 rồi chép các tệp vào kho: `hang_cho.py`, `test_hang_cho.py`, `PHAN_TICH.md`.
-3. Điền phần phân tích vào `PHAN_TICH.md`, sửa mã trong `hang_cho.py`.
-4. Mức AI của bài: AI-0 (tự làm, không dùng AI).
-5. Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.
+1. **Hàng rỗng:**
+   - Thao tác: tạo `q = RideQueue()`, gọi `q.serve()`, `q.position("YC01")`, `q.cancel("YC01")`, `q.size()`.
+   - Kết quả mong đợi: `serve()` trả `None`, `position("YC01")` trả `None`, `cancel("YC01")` trả `False`, `size()` trả `0`.
+2. **Hủy mã không có:**
+   - Thao tác: `q` chứa `["YC01", "YC02"]`, gọi `q.cancel("YC99")`.
+   - Kết quả mong đợi: trả `False`, hàng vẫn giữ nguyên `["YC01", "YC02"]` (`size()` bằng `2`).
+3. **Mã đứng đầu:**
+   - Thao tác: `q` chứa `["YC01", "YC02", "YC03"]`, gọi `q.position("YC01")` hoặc `q.cancel("YC01")`.
+   - Kết quả mong đợi: `position("YC01")` trả `1`; nếu `cancel("YC01")` thì trả `True` và `"YC02"` trở thành người đứng đầu (vị trí `1`).
+4. **Mã đứng cuối:**
+   - Thao tác: `q` chứa `["YC01", "YC02", "YC03"]`, gọi `q.position("YC03")` hoặc `q.cancel("YC03")`.
+   - Kết quả mong đợi: `position("YC03")` trả `3`; nếu `cancel("YC03")` thì trả `True` và hàng còn `["YC01", "YC02"]` (`size()` bằng `2`).
