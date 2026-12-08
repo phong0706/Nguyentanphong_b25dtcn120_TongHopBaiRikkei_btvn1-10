@@ -1,53 +1,62 @@
-"""Nghiệp vụ sơ đồ ghế một phòng chiếu CGV Vincom Bà Triệu.
-
-Phòng chiếu là list các hàng; mỗi hàng là list các ô "." (trống) hoặc "X" (đã đặt). Hàng đặt tên A, B, C...; ghế đánh số từ 1.
-"""
-
-BOOKED = ["A3", "A4", "C5", "C6", "C7", "E1"]
+# ghe_cgv.py - Logic nghiệp vụ cho sơ đồ ghế CGV.
+# Các hàm này KHÔNG gọi input() hay print(); lỗi được báo bằng ValueError.
 
 
-def make_hall(rows, cols):
-    """Phòng chiếu rows hàng, cols ghế mỗi hàng, mọi ghế trống; mỗi hàng là một list riêng.
-    rows từ 1 đến 26, cols từ 1 đến 30, sai báo ValueError("Kích thước phòng không hợp lệ")."""
-    raise NotImplementedError
-
-
-def make_sample_hall():
-    """Có sẵn. Phòng 5 hàng x 10 ghế với các ghế trong BOOKED đã đặt."""
-    hall = make_hall(5, 10)
-    for seat in BOOKED:
-        book(hall, seat)
+def make_hall(so_hang, so_ghe, da_dat=None):
+    """Tạo phòng với mỗi hàng là một list riêng. da_dat: danh sách tên ghế như ['A3', 'C5']."""
+    hall = [["."] * so_ghe for _ in range(so_hang)]  # list comprehension: không dùng phép nhân list
+    for ten in (da_dat or []):
+        hang, cot = parse_seat(ten, so_hang, so_ghe)
+        hall[hang][cot] = "X"
     return hall
 
 
-def render(hall):
-    """Có sẵn. Chuỗi nhiều dòng vẽ sơ đồ, ví dụ "A  . . X X . . . . . .", dòng cuối là màn hình."""
-    lines = [f"{chr(65 + r)}  " + " ".join(row) for r, row in enumerate(hall)]
-    return "\n".join(lines + ["   " + "MÀN HÌNH".center(2 * len(hall[0]) - 1, "=")])
+def parse_seat(ten_ghe, so_hang, so_ghe):
+    """Đổi tên ghế như 'C5' thành (chỉ số hàng, chỉ số cột) bắt đầu từ 0."""
+    s = ten_ghe.strip().upper()
+    if len(s) < 2 or not s[0].isalpha() or not s[1:].isdigit():
+        raise ValueError("Lỗi: Ghế không hợp lệ")
+    hang = ord(s[0]) - ord("A")       # 'A' -> 0, 'C' -> 2
+    so = int(s[1:])                   # số ghế, bắt đầu từ 1
+    if not (0 <= hang < so_hang) or not (1 <= so <= so_ghe):
+        raise ValueError("Lỗi: Ghế ngoài phòng chiếu")
+    return hang, so - 1               # đổi số ghế 1-based sang chỉ số cột 0-based
 
 
-def parse_seat(hall, text):
-    """Đổi "C5" (chữ thường được) thành bộ (chỉ số hàng, chỉ số ghế) tính từ 0. Sai dạng (một chữ cái rồi số nguyên)
-    báo ValueError("Ghế không hợp lệ"); hàng hoặc số ghế ngoài phòng báo ValueError("Ghế ngoài phòng chiếu")."""
-    raise NotImplementedError
+def book(hall, ten_ghe):
+    """Đặt ghế. Báo lỗi nếu ghế đã có người đặt."""
+    hang, cot = parse_seat(ten_ghe, len(hall), len(hall[0]))
+    if hall[hang][cot] == "X":
+        raise ValueError(f"Lỗi: Ghế {ten_ghe.strip().upper()} đã có người đặt")
+    hall[hang][cot] = "X"
 
 
-def book(hall, text):
-    """Đặt ghế; ghế đã đặt báo ValueError("Ghế <GHẾ> đã có người đặt"). Trả về tên ghế chuẩn ("C5")."""
-    raise NotImplementedError
-
-
-def cancel(hall, text):
-    """Hủy đặt ghế; ghế đang trống báo ValueError("Ghế <GHẾ> chưa được đặt"). Trả về tên ghế chuẩn."""
-    raise NotImplementedError
+def cancel(hall, ten_ghe):
+    """Hủy ghế. Báo lỗi nếu ghế chưa được đặt."""
+    hang, cot = parse_seat(ten_ghe, len(hall), len(hall[0]))
+    if hall[hang][cot] == ".":
+        raise ValueError(f"Lỗi: Ghế {ten_ghe.strip().upper()} chưa được đặt")
+    hall[hang][cot] = "."
 
 
 def free_count(hall):
-    """(số ghế trống, tổng số ghế)."""
-    raise NotImplementedError
+    """Đếm số ghế trống trên toàn phòng. Độ phức tạp O(R*C)."""
+    return sum(row.count(".") for row in hall)
 
 
 def find_block(hall, k):
-    """Tên ghế đầu và ghế cuối của k ghế trống liền nhau đầu tiên (xét hàng A trước, trong hàng từ trái sang phải),
-    ví dụ ("A5", "A7"); không có trả None. Mỗi hàng duyệt một lượt."""
-    raise NotImplementedError
+    """Tìm khối k ghế trống liền nhau, duyệt hàng A trước, trái sang phải.
+    Trả về (ghế đầu, ghế cuối) dạng 'A5', 'A7', hoặc None nếu không có."""
+    for r, row in enumerate(hall):
+        ten_hang = chr(ord("A") + r)
+        dem = 0                               # số ghế trống liên tiếp đang đếm
+        for c, o in enumerate(row):
+            if o == ".":
+                dem += 1
+                if dem == k:                  # đủ k ghế: khối kết thúc tại cột c
+                    dau = c - k + 2           # số ghế (1-based) của ghế đầu khối
+                    cuoi = c + 1              # số ghế (1-based) của ghế cuối khối
+                    return f"{ten_hang}{dau}", f"{ten_hang}{cuoi}"
+            else:
+                dem = 0                       # gặp ghế đã đặt: đếm lại từ đầu
+    return None
