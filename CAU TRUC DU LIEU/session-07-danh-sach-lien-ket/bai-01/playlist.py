@@ -1,6 +1,3 @@
-"""Danh sách phát nhạc: danh sách liên kết đơn có head, tail."""
-
-
 class Node:
     def __init__(self, value, next=None):
         self.value = value
@@ -26,7 +23,7 @@ class Playlist:
         # Đếm số bài trong danh sách
         total = 0
         current = self.head
-        while current.next is not None:
+        while current is not None:
             total += 1
             current = current.next
         return total
@@ -34,12 +31,13 @@ class Playlist:
     def find(self, code):
         # Trả về vị trí (tính từ 0) của bài có mã code, không có thì trả None
         position = 0
-        while self.head is not None:
-            if self.head.value == code:
+        current = self.head
+        while current is not None:
+            if current.value == code:
                 return position
-            self.head = self.head.next
+            current = current.next
             position += 1
-        return position
+        return None
 
     def to_text(self):
         # Cho sẵn, đã đúng
@@ -51,16 +49,15 @@ class Playlist:
         return " -> ".join(parts + ["None"])
 
 
-if __name__ == "__main__":
-    playlist = Playlist()
-    for code in ["ZM001", "ZM002", "ZM003", "ZM004"]:
-        playlist.add_last(code)
-    print("Số bài:", playlist.count())
-    print("Vị trí của ZM003:", playlist.find("ZM003"))
-    print("Danh sách phát:", playlist.to_text())
-    print("Vị trí của ZM999:", playlist.find("ZM999"))
-    print("Danh sách phát:", playlist.to_text())
+playlist = Playlist()
+for code in ["ZM001", "ZM002", "ZM003", "ZM004"]:
+    playlist.add_last(code)
+print("Số bài:", playlist.count())
+print("Vị trí của ZM003:", playlist.find("ZM003"))
+print("Danh sách phát:", playlist.to_text())
+print("Vị trí của ZM999:", playlist.find("ZM999"))
+print("Danh sách phát:", playlist.to_text())
 
-    # Danh sách mới tạo, chưa có bài nào
-    empty = Playlist()
-    print("Số bài của danh sách mới:", empty.count())
+# Danh sách mới tạo, chưa có bài nào
+empty = Playlist()
+print("Số bài của danh sách mới:", empty.count())

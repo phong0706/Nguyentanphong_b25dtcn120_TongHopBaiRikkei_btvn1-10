@@ -1,27 +1,18 @@
-# Phân tích lỗi: nút "Bài trước" và "Bài tiếp theo"
+Câu 1. Sau play_first() và next_song(), current ở node ZM002. Lệnh prev_song() của mã cũ gán current = current.next, tức là đi theo next tới ZM003. Đây là sai chiều. Phải sửa dòng gán thành self.current = self.current.prev.
 
-## 1. current ở đâu sau play_first() và next_song()? prev_song() hiện tại dời theo liên kết nào?
+Câu 2. Ở lần bấm "Bài trước" thứ hai, current đang ở ZM003. ZM003.next là None, nên sau lệnh gán current thành None. Dòng return sau đó thực hiện None.value, nên Python báo AttributeError: 'NoneType' object has no attribute 'value'.
 
-## 2. Dòng lệnh cần sửa trong prev_song
+Câu 3. Sau lỗi đó, trình phát không còn biết bài đang phát là bài nào. current đã là None và không còn tham chiếu nào tới ZM003. Phải kiểm tra biên trước khi dời vì một khi gán current = None thì thông tin về vị trí hiện tại đã mất. Nếu kiểm tra trước, khi không dời được thì current vẫn giữ nguyên node cũ và trình phát vẫn biết mình đang ở đâu.
 
-## 3. Lần bấm "Bài trước" thứ hai: current thành gì? Vì sao AttributeError?
+Câu 4. Điều kiện chỉ dùng current:
 
-## 4. Vì sao phải kiểm tra biên trước khi dời current?
+Đang ở bài cuối: current.next is None
+Đang ở bài đầu: current.prev is None
 
-## 5. Điều kiện "đang ở bài cuối", "đang ở bài đầu" chỉ dùng current
+Câu 5. Với trình phát mới mở, current là None. Lệnh next_song() của mã cũ báo AttributeError: 'NoneType' object has no attribute 'next' ở dòng self.current = self.current.next, vì nó truy cập .next của None.
 
-## 6. Trình phát mới mở: current là gì? next_song() báo lỗi gì?
+Câu 6. Khi danh sách rỗng, head là None. Mã cũ gán current = None rồi truy cập self.current.value, nên lỗi AttributeError. Cách sửa là kiểm tra self.head is None trước và trả về Danh sách phát đang trống. mà không đụng tới current.
 
-## 7. play_first() khi danh sách chưa có bài: hiện tại làm gì, sửa thế nào?
+Câu 7. Với danh sách liên kết đôi, mỗi lần bấm nút chỉ cần đi một bước qua next hoặc prev, nên số bước là hằng số, không phụ thuộc số bài. Với 3 bài hay 3.000 bài, số bước vẫn như nhau.
 
-## 8. Số bước mỗi lần bấm nút; nếu là danh sách liên kết đơn thì nút "Bài trước" tốn bao nhiêu?
-
-## Bảng trạng thái (nên điền)
-
-| Thao tác | current trước | current sau | Thông báo trả về |
-|---|---|---|---|
-| play_first() | None | | |
-| next_song() | ZM001 | | |
-| prev_song() | ZM002 | | |
-| prev_song() | ZM001 | | |
-| next_song() ở ZM003 | ZM003 | | |
+Với danh sách liên kết đơn, mỗi node chỉ có next. Để lùi một bài, phải bắt đầu từ head rồi đi tới node đứng ngay trước current. Nếu danh sách có n bài, nút "Bài trước" có thể tốn tới khoảng n − 1 bước, nên độ phức tạp là O(n). Đây là lý do danh sách phát cần liên kết đôi.
