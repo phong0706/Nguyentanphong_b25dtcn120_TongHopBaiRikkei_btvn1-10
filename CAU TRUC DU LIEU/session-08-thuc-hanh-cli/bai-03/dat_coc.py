@@ -1,219 +1,158 @@
-"""Module cài đặt danh sách đặt cọc CellphoneS bằng danh sách liên kết đơn có head và tail."""
+"""
+Danh sách đặt cọc CellphoneS.
+
+Danh sách là danh sách liên kết đơn:
+- head: khách đứng đầu (vị trí 1).
+- tail: khách đứng cuối (vị trí n).
+
+Vị trí đếm từ 1. Các hàm nghiệp vụ không gọi input() hay print();
+việc hiển thị do main.py đảm nhiệm.
+"""
+
+import re
+
+# Mã khách hợp lệ: "KH" theo sau là một hoặc nhiều chữ số (đã đổi sang chữ hoa)
+MAU_MA_KHACH = re.compile(r"^KH\d+$")
 
 
 class Node:
-    """Một nút trong danh sách liên kết đơn."""
+    """Một khách đặt cọc."""
 
-    def __init__(self, value, next_node=None):
-        self.value = value
-        self.next = next_node
+    def __init__(self, ma_khach, tiep=None):
+        self.ma_khach = ma_khach   # mã khách, ví dụ "KH101"
+        self.tiep = tiep           # khách đứng ngay sau; None nếu là khách cuối
+
+
+def to_text(dau):
+    """Chuyển chuỗi node bắt đầu từ dau thành chuỗi hiển thị, kết thúc bằng 'None'."""
+    cac_phan = []
+    hien_tai = dau
+    while hien_tai is not None:
+        cac_phan.append(hien_tai.ma_khach)
+        hien_tai = hien_tai.tiep
+    cac_phan.append("None")
+    return " -> ".join(cac_phan)
+
+
+def chuan_hoa_ma(thong_tin):
+    """Đưa mã nhập vào về chữ hoa, bỏ khoảng trắng hai đầu. Trả về None nếu sai dạng."""
+    ma = thong_tin.strip().upper()
+    if MAU_MA_KHACH.match(ma):
+        return ma
+    return None
 
 
 class PreorderList:
-    """Danh sách khách đặt cọc dùng danh sách liên kết đơn (chỉ số nội bộ đếm từ 0)."""
+    """Danh sách đặt cọc, lưu bằng danh sách liên kết đơn có head và tail."""
 
     def __init__(self):
-        self.head = None
-        self.tail = None
+        self.head = None        # khách vị trí 1
+        self.tail = None        # khách vị trí n
+        self.so_khach = 0       # số khách hiện có
 
-    def is_empty(self):
-        """Kiểm tra danh sách có đang rỗng hay không."""
-        return self.head is None
+    def dem(self):
+        """Trả về số khách trong danh sách."""
+        return self.so_khach
 
-    def count(self):
-        """Đếm tổng số khách hiện có trong danh sách."""
-        total = 0
-        current = self.head
-        while current is not None:
-            total += 1
-            current = current.next
-        return total
+    def _node_tai(self, vi):
+        """Trả về node ở vị trí vi. Giả định 1 <= vi <= so_khach."""
+        hien_tai = self.head
+        for _ in range(vi - 1):
+            hien_tai = hien_tai.tiep
+        return hien_tai
 
-    def to_text(self):
-        """Trả về chuỗi biểu diễn danh sách dạng 'KH101 -> KH102 -> None'."""
-        result = ""
-        current = self.head
-        while current is not None:
-            result += f"{current.value} -> "
-            current = current.next
-        result += "None"
-        return result
+    def get(self, vi):
+        """Trả về node ở vị trí vi (đếm từ 1). Trả về None nếu vị trí ngoài danh sách."""
+        if vi < 1 or vi > self.so_khach:
+            return None
+        return self._node_tai(vi)
 
-    def contains(self, value):
-        """Kiểm tra mã khách đã tồn tại trong danh sách hay chưa."""
-        current = self.head
-        while current is not None:
-            if current.value == value:
-                return True
-            current = current.next
-        return False
+    def tim_vi(self, ma_khach):
+        """Trả về vị trí của ma_khach, đếm từ 1. Trả về 0 nếu không có."""
+        stt = 1
+        hien_tai = self.head
+        while hien_tai is not None:
+            if hien_tai.ma_khach == ma_khach:
+                return stt
+            stt += 1
+            hien_tai = hien_tai.tiep
+        return 0
 
-    def add_last(self, value):
-        """Thêm một khách vào cuối danh sách (O(1))."""
-        new_node = Node(value)
-        if self.head is None:
-            self.head = new_node
-            self.tail = new_node
-        else:
-            self.tail.next = new_node
-            self.tail = new_node
+    def them_cuoi(self, ma_khach):
+        """Thêm khách vào cuối danh sách. Trả về vị trí của khách vừa thêm."""
+        self.chen_tai(self.so_khach + 1, ma_khach)
+        return self.so_khach
 
-    def get(self, index):
-        """Lấy mã khách tại chỉ số index (đếm từ 0). Ném IndexError nếu ngoài phạm vi."""
-        total = self.count()
-        if not isinstance(index, int) or index < 0 or index >= total:
-            raise IndexError("Chỉ số ngoài phạm vi")
+    def chen_tai(self, vi, ma_khach):
+        """Chèn khách vào vị trí vi (1 đến n+1). Khách cũ từ vị trí vi trở đi lùi xuống 1 vị trí.
+        Báo ValueError nếu vi ngoài khoảng cho phép."""
+        n = self.so_khach
+        if vi < 1 or vi > n + 1:
+            raise ValueError("vị trí chèn không hợp lệ")
 
-        current = self.head
-        step = 0
-        while step < index:
-            current = current.next
-            step += 1
-        return current.value
-
-    def insert_at(self, index, value):
-        """Chèn khách vào chỉ số index (từ 0 đến n). Cập nhật đúng head và tail."""
-        total = self.count()
-        if not isinstance(index, int) or index < 0 or index > total:
-            raise IndexError("Chỉ số ngoài phạm vi")
-
-        new_node = Node(value)
-
-        # Bẫy 2: Chèn vào đầu danh sách (index == 0) hoặc danh sách rỗng
-        if index == 0:
-            new_node.next = self.head
-            self.head = new_node
+        node_moi = Node(ma_khach)
+        if vi == 1:
+            # Chèn đầu: đổi head. Nếu danh sách đang rỗng thì node mới cũng là tail
+            node_moi.tiep = self.head
+            self.head = node_moi
             if self.tail is None:
-                self.tail = new_node
-            return
+                self.tail = node_moi
+        else:
+            if vi == n + 1:
+                truoc = self.tail                 # đã có tail, không cần đi từ đầu
+            else:
+                truoc = self._node_tai(vi - 1)    # node đứng trước vị trí vi
+            node_moi.tiep = truoc.tiep
+            truoc.tiep = node_moi
+            if truoc is self.tail:
+                # Chèn cuối: đổi tail
+                self.tail = node_moi
+        self.so_khach += 1
 
-        # Bẫy 1: Chèn vào cuối danh sách (index == total) -> O(1) nhờ con trỏ tail
-        if index == total:
-            self.tail.next = new_node
-            self.tail = new_node
-            return
+    def huy_tai(self, vi):
+        """Hủy suất ở vị trí vi (1 đến n). Trả về mã khách đã hủy.
+        Báo ValueError nếu vi ngoài khoảng cho phép (kể cả danh sách rỗng)."""
+        n = self.so_khach
+        if vi < 1 or vi > n:
+            raise ValueError("vị trí hủy không hợp lệ")
 
-        # Chèn vào vị trí giữa (1 <= index < total)
-        prev_node = self.head
-        step = 0
-        while step < index - 1:
-            prev_node = prev_node.next
-            step += 1
-
-        new_node.next = prev_node.next
-        prev_node.next = new_node
-
-    def remove_at(self, index):
-        """Xóa node tại chỉ số index (0 đến n - 1) và trả về giá trị bị xóa."""
-        total = self.count()
-        if not isinstance(index, int) or index < 0 or index >= total:
-            raise IndexError("Chỉ số ngoài phạm vi")
-
-        # Bẫy 2: Xóa ở đầu danh sách (index == 0)
-        if index == 0:
-            removed_value = self.head.value
-            self.head = self.head.next
+        if vi == 1:
+            # Hủy đầu: đổi head. Nếu hết khách thì tail cũng về None
+            node = self.head
+            self.head = node.tiep
             if self.head is None:
                 self.tail = None
-            return removed_value
+        else:
+            truoc = self._node_tai(vi - 1)
+            node = truoc.tiep
+            truoc.tiep = node.tiep
+            if node is self.tail:
+                # Hủy cuối: lùi tail về node đứng trước
+                self.tail = truoc
+        node.tiep = None
+        self.so_khach -= 1
+        return node.ma_khach
 
-        # Duyệt tới node đứng trước vị trí cần xóa (index - 1)
-        prev_node = self.head
-        step = 0
-        while step < index - 1:
-            prev_node = prev_node.next
-            step += 1
-
-        target_node = prev_node.next
-        removed_value = target_node.value
-        prev_node.next = target_node.next
-
-        # Bẫy 1: Xóa ở cuối danh sách phải lùi tail về prev_node
-        if target_node is self.tail:
-            self.tail = prev_node
-
-        return removed_value
-
-    def page(self, start, page_size=3):
-        """Trả về tuple các cặp (vị_trí, mã_khách) tối đa page_size khách từ vị trí start (đếm từ 1)."""
-        total = self.count()
-        if total == 0:
-            raise ValueError("Danh sách đang trống")
-        if not isinstance(start, int) or start < 1 or start > total:
-            raise ValueError(f"Vị trí phải từ 1 đến {total}")
-
-        current = self.head
-        pos = 1
-        while pos < start:
-            current = current.next
-            pos += 1
-
-        result = ()
-        taken = 0
-        while current is not None and taken < page_size:
-            result += ((pos, current.value),)
-            current = current.next
-            pos += 1
-            taken += 1
-
-        return result
-
-
-def validate_code(raw_code):
-    """Chuẩn hóa và kiểm tra mã khách dạng KH + 3 chữ số (VD: KH101)."""
-    if not isinstance(raw_code, str):
-        raise ValueError("Mã khách phải có dạng KH và 3 chữ số")
-
-    normalized = raw_code.strip().upper()
-    if len(normalized) != 5 or not normalized.startswith("KH") or not normalized[2:].isdigit():
-        raise ValueError("Mã khách phải có dạng KH và 3 chữ số")
-
-    return normalized
+    def page(self, vi_bat_dau, so_khach_trang=3):
+        """Sinh các cặp (vị trí, mã khách) cho một trang bắt đầu từ vi_bat_dau.
+        Trang tối đa so_khach_trang khách; trang cuối có thể ít hơn.
+        Vị trí ngoài danh sách thì không sinh gì."""
+        n = self.so_khach
+        if vi_bat_dau < 1 or vi_bat_dau > n:
+            return
+        node = self._node_tai(vi_bat_dau)
+        stt = vi_bat_dau
+        da_in = 0
+        while node is not None and da_in < so_khach_trang:
+            yield (stt, node.ma_khach)
+            node = node.tiep
+            stt += 1
+            da_in += 1
 
 
 def make_list():
-    """Khởi tạo danh sách đặt cọc mẫu gồm KH101 đến KH105."""
-    preorder_list = PreorderList()
-    for number in range(101, 106):
-        preorder_list.add_last(f"KH{number}")
-    return preorder_list
-
-
-def deposit(preorder_list, raw_code):
-    """Nhận đặt cọc mới (thêm cuối). Trả về (mã_khách, vị_trí)."""
-    code = validate_code(raw_code)
-    if preorder_list.contains(code):
-        raise ValueError(f"Khách {code} đã có trong danh sách")
-
-    preorder_list.add_last(code)
-    return code, preorder_list.count()
-
-
-def prioritize(preorder_list, raw_code, pos):
-    """Chèn khách ưu tiên vào vị trí pos (đếm từ 1..n+1). Kiểm tra mã trước vị trí."""
-    code = validate_code(raw_code)
-    if preorder_list.contains(code):
-        raise ValueError(f"Khách {code} đã có trong danh sách")
-
-    total = preorder_list.count()
-    if not isinstance(pos, int) or pos < 1 or pos > total + 1:
-        raise ValueError(f"Vị trí phải từ 1 đến {total + 1}")
-
-    preorder_list.insert_at(pos - 1, code)
-    return code
-
-
-def cancel_at(preorder_list, pos):
-    """Hủy suất đặt cọc theo vị trí pos (đếm từ 1..n). Trả về mã khách đã hủy."""
-    total = preorder_list.count()
-    if total == 0:
-        raise ValueError("Danh sách đang trống")
-    if not isinstance(pos, int) or pos < 1 or pos > total:
-        raise ValueError(f"Vị trí phải từ 1 đến {total}")
-
-    return preorder_list.remove_at(pos - 1)
-
-
-def page(preorder_list, start, page_size=3):
-    """Lấy một trang tối đa page_size khách bắt đầu từ vị trí start (đếm từ 1)."""
-    return preorder_list.page(start, page_size)
+    """Tạo danh sách mẫu gồm KH101 đến KH105."""
+    ds = PreorderList()
+    for so in range(101, 106):
+        ds.them_cuoi(f"KH{so}")
+    return ds

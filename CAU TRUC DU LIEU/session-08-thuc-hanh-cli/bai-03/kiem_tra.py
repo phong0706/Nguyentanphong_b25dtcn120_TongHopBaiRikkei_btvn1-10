@@ -1,206 +1,250 @@
-"""Tự kiểm tra bài làm. Chạy trong thư mục của bài: python kiem_tra.py
+"""Kiểm tra tự động: chạy bằng lệnh  python kiem_tra.py"""
 
-Các mục đầu kiểm tra hàm nghiệp vụ; mục cuối chạy main.py, tự gõ lần lượt các phím trong KEYS
-(cuối tệp) và kiểm tra các dòng thông báo bắt buộc xuất hiện đúng thứ tự. Không sửa tệp này.
-"""
-import os as _os
-import subprocess as _sp
-import sys as _sys
-import threading as _threading
+import os
+import random
+import subprocess
+import sys
+
+from dat_coc import PreorderList, chuan_hoa_ma, make_list, to_text
+
+THU_MUC = os.path.dirname(os.path.abspath(__file__))
 
 
-def run_limited(task, seconds, message):
-    """Chạy task tối đa seconds giây; quá giờ thì mục kiểm tra CHƯA ĐẠT với lời nhắn message."""
-    box, errors = [], []
+def muc_1_make_list_va_to_text():
+    """make_list và to_text đúng chuỗi mẫu"""
+    ds = make_list()
+    assert to_text(ds.head) == "KH101 -> KH102 -> KH103 -> KH104 -> KH105 -> None", "to_text sai"
+    assert ds.dem() == 5, "dem() phải bằng 5"
+    assert ds.head.ma_khach == "KH101", "head phải là KH101"
+    assert ds.tail.ma_khach == "KH105", "tail phải là KH105"
+    assert to_text(PreorderList().head) == "None", "danh sách rỗng phải hiện None"
 
-    def target():
+
+def muc_2_chen_dau_giua_cuoi():
+    """Chèn ở vị trí 1, giữa, n+1 và khi danh sách rỗng: đổi head, tail đúng chỗ"""
+    # Chèn đầu: đổi head
+    ds = make_list()
+    ds.chen_tai(1, "KH200")
+    assert to_text(ds.head) == "KH200 -> KH101 -> KH102 -> KH103 -> KH104 -> KH105 -> None"
+    assert ds.head.ma_khach == "KH200" and ds.tail.ma_khach == "KH105"
+
+    # Chèn giữa: head, tail không đổi
+    ds = make_list()
+    ds.chen_tai(3, "KH201")
+    assert to_text(ds.head) == "KH101 -> KH102 -> KH201 -> KH103 -> KH104 -> KH105 -> None"
+    assert ds.tim_vi("KH201") == 3 and ds.get(4).ma_khach == "KH103"
+    assert ds.tail.ma_khach == "KH105"
+
+    # Chèn cuối (n+1): đổi tail
+    ds = make_list()
+    ds.chen_tai(6, "KH300")
+    assert to_text(ds.head) == "KH101 -> KH102 -> KH103 -> KH104 -> KH105 -> KH300 -> None"
+    assert ds.tail.ma_khach == "KH300" and ds.tim_vi("KH300") == 6
+    assert ds.them_cuoi("KH301") == 7 and ds.tail.ma_khach == "KH301"
+
+    # Chèn vào danh sách rỗng: node mới vừa là head vừa là tail
+    ds = PreorderList()
+    ds.chen_tai(1, "KH1")
+    assert ds.head is ds.tail and to_text(ds.head) == "KH1 -> None"
+
+
+def muc_3_huy_dau_giua_cuoi_va_het():
+    """Hủy ở vị trí 1, giữa, n và hủy đến hết: đổi head, tail đúng chỗ"""
+    # Hủy đầu
+    ds = make_list()
+    assert ds.huy_tai(1) == "KH101"
+    assert to_text(ds.head) == "KH102 -> KH103 -> KH104 -> KH105 -> None"
+    assert ds.tail.ma_khach == "KH105"
+
+    # Hủy giữa
+    ds = make_list()
+    assert ds.huy_tai(3) == "KH103"
+    assert to_text(ds.head) == "KH101 -> KH102 -> KH104 -> KH105 -> None"
+    assert ds.tail.ma_khach == "KH105"
+
+    # Hủy cuối (vị trí n): tail phải lùi về KH104, sau đó đặt cọc vẫn nối đúng
+    ds = make_list()
+    assert ds.huy_tai(5) == "KH105"
+    assert ds.tail.ma_khach == "KH104", "tail phải lùi về KH104"
+    assert ds.them_cuoi("KH106") == 5, "khách mới phải ở vị trí 5"
+    assert ds.tail.ma_khach == "KH106"
+    assert to_text(ds.head) == "KH101 -> KH102 -> KH103 -> KH104 -> KH106 -> None"
+
+    # Hủy đến hết: head và tail về None, rồi thêm lại vẫn đúng
+    ds = PreorderList()
+    ds.them_cuoi("KH1")
+    assert ds.huy_tai(1) == "KH1"
+    assert ds.head is None and ds.tail is None and ds.dem() == 0
+    assert ds.them_cuoi("KH2") == 1
+    assert ds.head is ds.tail and ds.head.ma_khach == "KH2"
+
+
+def muc_4_bien_va_nhap_sai():
+    """Vị trí biên, trang cuối, lỗi ValueError và chuẩn hóa mã"""
+    ds = make_list()
+    assert ds.get(0) is None and ds.get(6) is None, "vị trí ngoài danh sách phải trả về None"
+    assert ds.get(5).ma_khach == "KH105"
+
+    # Trang 3 khách
+    assert list(ds.page(1)) == [(1, "KH101"), (2, "KH102"), (3, "KH103")]
+    assert list(ds.page(4)) == [(4, "KH104"), (5, "KH105")], "trang cuối chỉ có 2 khách"
+    assert list(ds.page(5)) == [(5, "KH105")], "trang cuối chỉ có 1 khách"
+    assert list(ds.page(0)) == [] and list(ds.page(6)) == [], "vị trí ngoài thì không có trang"
+
+    # Lỗi vị trí
+    for ham, vi in [(lambda: ds.chen_tai(0, "KH9"), 0), (lambda: ds.chen_tai(7, "KH9"), 7),
+                    (lambda: ds.huy_tai(0), 0), (lambda: ds.huy_tai(6), 6)]:
         try:
-            box.append(task())
-        except BaseException as error:
-            errors.append(error)
-
-    worker = _threading.Thread(target=target, daemon=True)
-    worker.start()
-    worker.join(seconds)
-    if errors:
-        raise errors[0]
-    assert box, message
-    return box[0]
-
-
-def run_cli(seconds=10):
-    """Chạy python main.py, tự gõ các phím trong KEYS (mỗi dòng một lần Enter); trả về toàn bộ chữ in ra."""
-    keys = "\n".join(KEYS) + "\n"
-    env = dict(_os.environ, PYTHONIOENCODING="utf-8")
+            ham()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"vị trí {vi} phải báo ValueError")
     try:
-        r = _sp.run([_sys.executable, "main.py"], input=keys, capture_output=True, text=True,
-                    encoding="utf-8", timeout=seconds, env=env)
-    except _sp.TimeoutExpired:
-        raise AssertionError("main.py không dừng: kiểm tra chức năng Thoát và vòng lặp menu")
-    if "NotImplementedError" in r.stderr:
-        raise NotImplementedError
-    assert "Traceback" not in r.stderr, "main.py dừng vì lỗi: " + r.stderr.strip().split("\n")[-1]
-    return r.stdout
+        PreorderList().huy_tai(1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("hủy trong danh sách rỗng phải báo ValueError")
+
+    assert ds.tim_vi("KH999") == 0, "mã không có thì trả về 0"
+    assert ds.dem() == 5, "lỗi không được làm đổi số khách"
+
+    # Chuẩn hóa mã
+    assert chuan_hoa_ma("kh106") == "KH106", "chữ thường phải được chấp nhận"
+    assert chuan_hoa_ma("  kh7 ") == "KH7", "khoảng trắng hai đầu phải bị bỏ"
+    for sai in ["abc", "KH", "", "KH00a", "K H101", "VP003"]:
+        assert chuan_hoa_ma(sai) is None, f"{sai!r} phải bị coi là sai dạng"
 
 
-def appear_in_order(out, lines):
-    """Mỗi dòng trong lines phải xuất hiện trong out, theo đúng thứ tự."""
-    pos = 0
-    for line in lines:
-        k = out.find(line, pos)
-        assert k >= 0, f'không thấy "{line}" (hoặc xuất hiện sai thứ tự)'
-        pos = k + len(line)
+def muc_5_ngau_nhien_doi_chieu():
+    """Chèn và hủy ngẫu nhiên 400 bước, đối chiếu với mô hình tham chiếu sau mỗi bước"""
+    rng = random.Random(20260614)
+    ds = PreorderList()
+    ref = []                       # mô hình tham chiếu, chỉ dùng trong kiểm tra
+    so_ma = 100
+    for buoc in range(400):
+        n = len(ref)
+        if n == 0 or rng.random() < 0.55:
+            so_ma += 1
+            ma = f"KH{so_ma}"
+            vi = rng.choice([1, n + 1, rng.randint(1, n + 1)])
+            ds.chen_tai(vi, ma)
+            ref.insert(vi - 1, ma)
+        else:
+            vi = rng.choice([1, n, rng.randint(1, n)])
+            ma = ds.huy_tai(vi)
+            assert ma == ref.pop(vi - 1), f"bước {buoc}: hủy {vi} trả về sai mã"
+
+        # Kiểm tra trạng thái sau mỗi bước
+        assert ds.dem() == len(ref), f"bước {buoc}: số khách sai"
+        assert to_text(ds.head) == " -> ".join(ref + ["None"]), f"bước {buoc}: chuỗi sai"
+        if ref:
+            assert ds.tail.ma_khach == ref[-1] and ds.tail.tiep is None, f"bước {buoc}: tail sai"
+        else:
+            assert ds.head is None and ds.tail is None, f"bước {buoc}: rỗng nhưng head/tail chưa về None"
 
 
-import inspect
-from dat_coc import PreorderList, make_list, deposit, prioritize, cancel_at, page
+def muc_6_chay_main():
+    """Chạy main.py với dãy lựa chọn có dữ liệu sai, kiểm tra thông báo theo thứ tự"""
+    lenh = [
+        "1", "1",                       # xem toàn bộ
+        "1", "2", "4",                  # trang từ vị trí 4
+        "1", "x",                       # cách xem sai
+        "1", "2", "9",                  # vị trí trang sai
+        "2", "kh106",                   # đặt cọc, chữ thường
+        "2", "KH106",                   # mã đã có
+        "2", "xyz",                     # mã sai dạng
+        "3", "KH200", "0",              # chèn, vị trí 0
+        "3", "KH200", "abc",            # chèn, vị trí không phải số
+        "3", "KH200", "7",              # chèn cuối
+        "3", "KH101",                   # chèn, mã đã có (không hỏi vị trí)
+        "3", "KH201", "1",              # chèn đầu
+        "4", "0",                       # hủy, vị trí 0
+        "4", "8",                       # hủy cuối
+        "4", "3",                       # hủy giữa
+        "4", "1",                       # hủy đầu
+        "1", "1",                       # xem toàn bộ
+        "4", "5",                       # hủy cuối, rồi đặt cọc tiếp
+        "2", "kh107",
+        "4", "1", "4", "1", "4", "1", "4", "1", "4", "1",  # hủy đến hết
+        "4",                            # hủy khi danh sách trống
+        "1", "1",                       # xem danh sách rỗng
+        "2", "kh108",                   # đặt cọc sau khi rỗng
+        "9",                            # menu sai
+        "6",                            # thoát
+    ]
+    env = dict(os.environ, PYTHONIOENCODING="utf-8")
+    ket_qua = subprocess.run(
+        [sys.executable, "main.py"],
+        input="\n".join(lenh) + "\n",
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        cwd=THU_MUC,
+        env=env,
+        timeout=30,
+    )
+    assert ket_qua.returncode == 0, f"main.py kết thúc lỗi: {ket_qua.stderr}"
+    assert "Traceback" not in ket_qua.stderr, "main.py có lỗi không được bắt"
+    out = ket_qua.stdout
 
-
-def raises(kind, message, task):
-    try:
-        task()
-    except kind as error:
-        assert str(error) == message, f'báo "{error}", cần "{message}"'
-        return
-    raise AssertionError(f'phải báo {kind.__name__}("{message}")')
-
-
-def build(*values):
-    customers = PreorderList()
-    for v in values:
-        customers.add_last(v)
-    return customers
-
-
-def check_get():
-    customers = build("A", "B", "C")
-    assert [customers.get(i) for i in range(3)] == ["A", "B", "C"] and customers.count() == 3
-    for bad in (3, 10, -1):
-        raises(IndexError, "Chỉ số ngoài phạm vi", lambda: customers.get(bad))
-    raises(IndexError, "Chỉ số ngoài phạm vi", lambda: PreorderList().get(0))
-
-
-def check_insert():
-    customers = PreorderList()
-    customers.insert_at(0, "B")
-    assert customers.head is customers.tail and customers.to_text() == "B -> None", "chèn vào danh sách rỗng"
-    customers.insert_at(0, "A"); customers.insert_at(2, "D"); customers.insert_at(2, "C")
-    assert customers.to_text() == "A -> B -> C -> D -> None" and customers.tail.value == "D", "chèn ở đầu, cuối, giữa"
-    customers.add_last("E")
-    assert customers.to_text().endswith("D -> E -> None"), "chèn ở cuối phải cập nhật tail"
-    for bad in (6, -1):
-        raises(IndexError, "Chỉ số ngoài phạm vi", lambda: customers.insert_at(bad, "X"))
-    assert customers.count() == 5
-
-
-def check_remove():
-    customers = build("A", "B", "C", "D")
-    assert customers.remove_at(3) == "D" and customers.tail.value == "C", "xóa tail phải lùi tail"
-    customers.add_last("E")
-    assert customers.remove_at(1) == "B" and customers.remove_at(0) == "A" and customers.to_text() == "C -> E -> None"
-    for bad in (2, -1):
-        raises(IndexError, "Chỉ số ngoài phạm vi", lambda: customers.remove_at(bad))
-    assert customers.remove_at(1) == "E" and customers.remove_at(0) == "C" and customers.head is None and customers.tail is None
-    raises(IndexError, "Chỉ số ngoài phạm vi", lambda: customers.remove_at(0))
-
-
-def check_business():
-    customers = make_list()
-    assert deposit(customers, " kh106 ") == ("KH106", 6)
-    raises(ValueError, "Khách KH102 đã có trong danh sách", lambda: deposit(customers, "KH102"))
-    for bad in ["K12", "KH12", "KH1234", "KHabc", ""]:
-        raises(ValueError, "Mã khách phải có dạng KH và 3 chữ số", lambda: deposit(customers, bad))
-    assert prioritize(customers, "KH200", "1") == ("KH200", 1) and prioritize(customers, "KH201", "8") == ("KH201", 8)
-    assert customers.tail.value == "KH201"
-    raises(ValueError, "Vị trí phải từ 1 đến 9", lambda: prioritize(customers, "KH202", "10"))
-    raises(ValueError, "Vị trí phải là số nguyên", lambda: prioritize(customers, "KH203", "a"))
-    raises(ValueError, "Khách KH101 đã có trong danh sách", lambda: prioritize(customers, "KH101", "a"))
-    assert cancel_at(customers, "8") == ("KH201", 8) and customers.tail.value == "KH106"
-    raises(ValueError, "Vị trí phải từ 1 đến 7", lambda: cancel_at(customers, "0"))
-    raises(ValueError, "Vị trí phải là số nguyên", lambda: cancel_at(customers, "1.5"))
-    assert page(customers, "6") == [(6, "KH105"), (7, "KH106")] and page(customers, "1") == [(1, "KH200"), (2, "KH101"), (3, "KH102")]
-    raises(ValueError, "Danh sách đặt cọc đang trống", lambda: cancel_at(PreorderList(), "1"))
-
-
-def check_no_list():
-    for name in ("count", "add_last", "get", "insert_at", "remove_at"):
-        body = inspect.getsource(getattr(PreorderList, name)).split('"""', 2)[-1]
-        assert "[" not in body and "list(" not in body and ".append(" not in body, f"{name} không được dùng list Python"
-
-
-def check_cli():
-    out = run_cli()
-    appear_in_order(out, [
-        "KH101 -> KH102 -> KH103 -> KH104 -> KH105 -> None", "Tổng: 5 khách", "4. KH104", "5. KH105", "Lựa chọn không hợp lệ.",
-        "Đã nhận cọc của KH106, vị trí 6.", "Lỗi: Khách KH102 đã có trong danh sách", "Lỗi: Mã khách phải có dạng KH và 3 chữ số",
-        "Đã chèn KH200 vào vị trí 1.", "Đã chèn KH201 vào vị trí 8.", "Lỗi: Vị trí phải từ 1 đến 9", "Lỗi: Vị trí phải là số nguyên",
-        "Đã hủy suất của KH201 (vị trí 8).", "Đã nhận cọc của KH107, vị trí 8.", "Lỗi: Vị trí phải từ 1 đến 8",
-        "KH200 -> KH101 -> KH102 -> KH103 -> KH104 -> KH105 -> KH106 -> KH107 -> None", "Tổng: 8 khách",
-        "Lựa chọn không hợp lệ, vui lòng nhập số từ 1 đến 5.", "Đã lưu danh sách đặt cọc. Tạm biệt!",
-    ])
-
-
-CHECKS = [
-    ("get theo chỉ số, chỉ số sai", check_get),
-    ("insert_at ở đầu, giữa, cuối, danh sách rỗng", check_insert),
-    ("remove_at ở đầu, giữa, tail, node duy nhất", check_remove),
-    ("đặt cọc, chèn ưu tiên, hủy, xem trang, dữ liệu sai", check_business),
-    ("không dùng list Python trong các phương thức", check_no_list),
-    ("chạy thử main.py với các thao tác mẫu", check_cli),
-]
-
-
-# Các phím mục cuối tự gõ vào main.py, theo thứ tự (chuỗi rỗng là bấm Enter không nhập gì).
-KEYS = [
-    '1',
-    '1',
-    '1',
-    '2',
-    '4',
-    '1',
-    'x',
-    '2',
-    'kh106',
-    '2',
-    'KH102',
-    '2',
-    'K12',
-    '3',
-    'KH200',
-    '1',
-    '3',
-    'KH201',
-    '8',
-    '3',
-    'KH202',
-    '10',
-    '3',
-    'KH203',
-    'a',
-    '4',
-    '8',
-    '2',
-    'KH107',
-    '4',
-    '0',
-    '1',
-    '1',
-    'x',
-    '5',
-]
+    cac_mau = [
+        "KH101 -> KH102 -> KH103 -> KH104 -> KH105 -> None",
+        "Tổng: 5 khách",
+        "4. KH104",
+        "5. KH105",
+        "Lựa chọn không hợp lệ.",
+        "Vị trí không hợp lệ, phải từ 1 đến 5.",
+        "Đã nhận cọc của KH106, vị trí 6.",
+        "Mã KH106 đã có trong danh sách.",
+        "Mã khách không hợp lệ",
+        "Vị trí không hợp lệ, phải từ 1 đến 7.",
+        "Đã chèn ưu tiên KH200 vào vị trí 7.",
+        "Mã KH101 đã có trong danh sách.",
+        "Đã chèn ưu tiên KH201 vào vị trí 1.",
+        "Vị trí không hợp lệ, phải từ 1 đến 8.",
+        "Đã hủy suất KH200 ở vị trí 8.",
+        "Đã hủy suất KH102 ở vị trí 3.",
+        "Đã hủy suất KH201 ở vị trí 1.",
+        "KH101 -> KH103 -> KH104 -> KH105 -> KH106 -> None",
+        "Đã hủy suất KH106 ở vị trí 5.",
+        "Đã nhận cọc của KH107, vị trí 5.",
+        "Đã hủy suất KH101 ở vị trí 1.",
+        "Đã hủy suất KH103 ở vị trí 1.",
+        "Đã hủy suất KH104 ở vị trí 1.",
+        "Đã hủy suất KH105 ở vị trí 1.",
+        "Đã hủy suất KH107 ở vị trí 1.",
+        "Danh sách trống, không có suất nào để hủy.",
+        "None",
+        "Tổng: 0 khách",
+        "Đã nhận cọc của KH108, vị trí 1.",
+        "Lựa chọn không hợp lệ, vui lòng chọn từ 1 đến 5.",
+    ]
+    vi = 0
+    for mau in cac_mau:
+        pos = out.find(mau, vi)
+        assert pos != -1, f"thiếu hoặc sai thứ tự thông báo: {mau!r}"
+        vi = pos + len(mau)
 
 
 if __name__ == "__main__":
-    passed = 0
-    for name, check in CHECKS:
+    cac_muc = [
+        ("Mục 1", muc_1_make_list_va_to_text),
+        ("Mục 2", muc_2_chen_dau_giua_cuoi),
+        ("Mục 3", muc_3_huy_dau_giua_cuoi_va_het),
+        ("Mục 4", muc_4_bien_va_nhap_sai),
+        ("Mục 5", muc_5_ngau_nhien_doi_chieu),
+        ("Mục 6", muc_6_chay_main),
+    ]
+    so_dat = 0
+    for ten, ham in cac_muc:
         try:
-            check()
-            print("ĐẠT      |", name)
-            passed += 1
-        except NotImplementedError:
-            print("CHƯA LÀM |", name)
-        except AssertionError as error:
-            print("CHƯA ĐẠT |", name, "-", error)
-        except Exception as error:
-            print("LỖI      |", name, "-", type(error).__name__, error)
-    print(f"Kết quả: {passed}/{len(CHECKS)} mục đạt")
+            ham()
+            so_dat += 1
+            print(f"{ten} [{ham.__doc__}]: ĐẠT")
+        except AssertionError as loi:
+            print(f"{ten} [{ham.__doc__}]: KHÔNG ĐẠT - {loi}")
+        except Exception as loi:
+            print(f"{ten} [{ham.__doc__}]: LỖI - {loi}")
+    print(f"Kết quả: {so_dat}/{len(cac_muc)} mục đạt")

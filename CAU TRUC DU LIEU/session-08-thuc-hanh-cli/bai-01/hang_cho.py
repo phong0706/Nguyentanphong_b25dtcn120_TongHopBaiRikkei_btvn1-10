@@ -1,152 +1,123 @@
-"""Module cài đặt hàng chờ Viettel Post bằng danh sách liên kết đơn có head và tail."""
+"""
+Hàng chờ nhận hàng Viettel Post.
+
+Hàng chờ là danh sách liên kết đơn:
+- head: khách đứng đầu, là người được gọi tiếp theo.
+- tail: khách đứng cuối, là chỗ cấp số mới.
+
+Các hàm nghiệp vụ không gọi input() hay print(). Việc hiển thị do main.py đảm nhiệm.
+"""
+
+import re
+
+# Mã số hợp lệ: "VP" theo sau là một hoặc nhiều chữ số (đã đổi sang chữ hoa)
+MAU_MA_SO = re.compile(r"^VP\d+$")
 
 
 class Node:
-    """Một nút trong danh sách liên kết đơn."""
+    """Một khách trong hàng chờ."""
 
-    def __init__(self, value, next_node=None):
-        self.value = value
-        self.next = next_node
+    def __init__(self, ma_so, tiep=None):
+        self.ma_so = ma_so   # mã số thứ tự, ví dụ "VP001"
+        self.tiep = tiep     # node khách đứng ngay sau; None nếu là khách cuối
+
+
+def to_text(dau):
+    """Chuyển chuỗi node bắt đầu từ dau thành chuỗi hiển thị, kết thúc bằng 'None'."""
+    cac_phan = []
+    hien_tai = dau
+    while hien_tai is not None:
+        cac_phan.append(hien_tai.ma_so)
+        hien_tai = hien_tai.tiep
+    cac_phan.append("None")
+    return " -> ".join(cac_phan)
+
+
+def chuan_hoa_ma(thong_tin):
+    """Đưa mã nhập vào về chữ hoa, bỏ khoảng trắng hai đầu. Trả về None nếu sai dạng."""
+    ma = thong_tin.strip().upper()
+    if MAU_MA_SO.match(ma):
+        return ma
+    return None
 
 
 class WaitingLine:
-    """Hàng chờ nhận hàng dùng danh sách liên kết đơn (head ở đầu, tail ở cuối)."""
+    """Hàng chờ nhận hàng, lưu bằng danh sách liên kết đơn."""
 
     def __init__(self):
-        self.head = None
-        self.tail = None
-        self.issued = 0
+        self.head = None      # khách được gọi tiếp
+        self.tail = None      # khách cuối hàng
+        self.so_luot = 0      # tổng số lượt đã cấp, chỉ tăng, không bao giờ giảm
+        self.so_khach = 0     # số khách đang chờ
 
-    def is_empty(self):
-        """Kiểm tra hàng chờ có đang rỗng hay không."""
-        return self.head is None
-
-    def count(self):
-        """Đếm số lượng khách hiện có trong hàng chờ."""
-        total = 0
-        current = self.head
-        while current is not None:
-            total += 1
-            current = current.next
-        return total
-
-    def to_text(self):
-        """Trả về chuỗi biểu diễn hàng chờ dạng 'VP001 -> VP002 -> None'."""
-        result = ""
-        current = self.head
-        while current is not None:
-            result += f"{current.value} -> "
-            current = current.next
-        result += "None"
-        return result
-
-    def add_last(self, value):
-        """Thêm một phần tử vào cuối hàng chờ (O(1))."""
-        new_node = Node(value)
-        if self.head is None:
-            self.head = new_node
-            self.tail = new_node
+    def lay_so(self):
+        """Cấp số mới ở cuối hàng. Trả về mã số, ví dụ 'VP005'."""
+        self.so_luot += 1
+        ma_so = f"VP{self.so_luot:03d}"
+        node_moi = Node(ma_so)
+        if self.tail is None:
+            # Hàng đang trống: khách mới vừa là head vừa là tail
+            self.head = node_moi
         else:
-            self.tail.next = new_node
-            self.tail = new_node
+            self.tail.tiep = node_moi
+        self.tail = node_moi
+        self.so_khach += 1
+        return ma_so
 
     def remove_first(self):
-        """Lấy và xóa phần tử đầu hàng (O(1)). Ném IndexError nếu danh sách rỗng."""
+        """Gọi khách ở head và trả về mã số. Hàng rỗng thì báo IndexError."""
         if self.head is None:
             raise IndexError("danh sách rỗng, không có phần tử để lấy")
-
-        removed_value = self.head.value
-        self.head = self.head.next
-
-        # Bẫy 2: Lấy node cuối cùng phải đưa cả head và tail về None
+        node = self.head
+        self.head = node.tiep
         if self.head is None:
+            # Vừa gọi hết khách: tail cũng phải về None
             self.tail = None
+        node.tiep = None
+        self.so_khach -= 1
+        return node.ma_so
 
-        return removed_value
-
-    def find(self, value):
-        """Tìm vị trí của phần tử trong hàng (đếm từ 1). Trả về None nếu không tìm thấy."""
-        current = self.head
-        pos = 1
-        while current is not None:
-            if current.value == value:
-                return pos
-            current = current.next
-            pos += 1
-        return None
-
-    def remove(self, value):
-        """Xóa node đầu tiên có giá trị bằng value. Trả về True nếu xóa được, False nếu không."""
-        if self.head is None:
-            return False
-
-        # Trường hợp xóa đúng head
-        if self.head.value == value:
-            self.head = self.head.next
-            if self.head is None:
-                self.tail = None
-            return True
-
-        # Trường hợp xóa ở giữa hoặc đúng tail
-        prev_node = self.head
-        current = self.head.next
-
-        while current is not None:
-            if current.value == value:
-                prev_node.next = current.next
-                # Bẫy 1: Xóa node tail phải lùi tail về prev_node
-                if current is self.tail:
-                    self.tail = prev_node
+    def remove(self, ma_so):
+        """Bỏ khách có mã ma_so khỏi hàng (khách bỏ về). Trả về True nếu bỏ được, False nếu không có."""
+        truoc = None
+        hien_tai = self.head
+        while hien_tai is not None:
+            if hien_tai.ma_so == ma_so:
+                if truoc is None:
+                    # Trúng head
+                    self.head = hien_tai.tiep
+                else:
+                    # Nối khách trước với khách sau
+                    truoc.tiep = hien_tai.tiep
+                if hien_tai is self.tail:
+                    # Trúng tail: lùi tail về khách trước (None nếu hàng hết)
+                    self.tail = truoc
+                hien_tai.tiep = None
+                self.so_khach -= 1
                 return True
-            prev_node = current
-            current = current.next
-
+            truoc = hien_tai
+            hien_tai = hien_tai.tiep
         return False
 
+    def vi_tri(self, ma_so):
+        """Trả về vị trí của ma_so, đếm từ 1. Trả về 0 nếu không có trong hàng."""
+        stt = 1
+        hien_tai = self.head
+        while hien_tai is not None:
+            if hien_tai.ma_so == ma_so:
+                return stt
+            stt += 1
+            hien_tai = hien_tai.tiep
+        return 0
 
-def validate_ticket(raw_ticket):
-    """Chuẩn hóa và kiểm tra số thứ tự dạng VP + 3 chữ số. Sai thì báo ValueError."""
-    if not isinstance(raw_ticket, str):
-        raise ValueError("Số thứ tự phải có dạng VP và 3 chữ số")
-
-    normalized = raw_ticket.strip().upper()
-    if len(normalized) != 5 or not normalized.startswith("VP") or not normalized[2:].isdigit():
-        raise ValueError("Số thứ tự phải có dạng VP và 3 chữ số")
-
-    return normalized
-
-
-def take_ticket(line):
-    """Cấp số thứ tự mới (VP001, VP002, ...), thêm vào cuối hàng và trả về mã số."""
-    line.issued += 1
-    ticket = f"VP{line.issued:03d}"
-    line.add_last(ticket)
-    return ticket
+    def dem(self):
+        """Trả về số khách đang chờ."""
+        return self.so_khach
 
 
 def make_line():
-    """Khởi tạo hàng chờ mẫu đã cấp sẵn VP001 đến VP004."""
+    """Tạo hàng chờ mẫu đã cấp VP001 đến VP004."""
     line = WaitingLine()
     for _ in range(4):
-        take_ticket(line)
+        line.lay_so()
     return line
-
-
-def call_next(line):
-    """Gọi khách tiếp theo ở đầu hàng. Trả về mã số hoặc None nếu hàng trống."""
-    try:
-        return line.remove_first()
-    except IndexError:
-        return None
-
-
-def position(line, ticket):
-    """Tra vị trí của khách trong hàng (đếm từ 1). Trả về None nếu không tìm thấy."""
-    target = validate_ticket(ticket)
-    return line.find(target)
-
-
-def leave(line, ticket):
-    """Xóa khách bỏ về khỏi hàng chờ. Trả về True nếu xóa thành công, False nếu không có."""
-    target = validate_ticket(ticket)
-    return line.remove(target)

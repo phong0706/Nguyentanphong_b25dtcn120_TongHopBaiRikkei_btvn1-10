@@ -3,25 +3,33 @@ from collections import deque
 
 
 class SupportDesk:
-    # Hàng yêu cầu hỗ trợ của tổng đài Tiki: yêu cầu thường xếp cuối hàng, yêu cầu gấp (đơn giao trễ)
-    # được đưa lên đầu hàng; luôn phục vụ người đứng đầu. Hàng rỗng: serve() trả None.
-    # recent_list(): mã 3 yêu cầu được phục vụ gần nhất, mới nhất trước.
+    """Hàng yêu cầu: yêu cầu thường xếp cuối, yêu cầu gấp xếp đầu, luôn phục vụ người đứng đầu."""
+
     def __init__(self):
+        # waiting: hàng chờ. Đầu trái là người được phục vụ tiếp, đầu phải là người đến sau cùng
         self.waiting = deque()
+        # recent: 3 yêu cầu đã phục vụ gần nhất. Đầu trái là mới nhất.
+        # Khi đã đủ 3, appendleft tự bỏ phần tử ở đầu phải (cũ nhất)
         self.recent = deque(maxlen=3)
 
     def add(self, code):
+        # Yêu cầu thường: thêm vào cuối hàng (đầu phải)
         self.waiting.append(code)
 
     def add_urgent(self, code):
-        self.waiting.append(code)
+        # Yêu cầu gấp: thêm lên đầu hàng (đầu trái). Gấp đến sau thì đứng trước gấp đến trước
+        self.waiting.appendleft(code)
 
     def serve(self):
-        code = self.waiting.pop()
+        # Phục vụ người đứng đầu hàng (đầu trái). Hàng rỗng thì trả None, không ghi vào recent
+        if not self.waiting:
+            return None
+        code = self.waiting.popleft()
         self.recent.appendleft(code)
         return code
 
     def recent_list(self):
+        # Mã 3 yêu cầu được phục vụ gần nhất, mới nhất trước
         return list(self.recent)
 
 
