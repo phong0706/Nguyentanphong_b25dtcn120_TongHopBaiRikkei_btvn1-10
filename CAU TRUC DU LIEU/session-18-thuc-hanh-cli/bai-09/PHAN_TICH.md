@@ -1,0 +1,19 @@
+# Phân tích và thiết kế: sổ giao dịch VNPAY
+
+## 1. Input / Output
+
+| Chức năng | Dữ liệu nhập (kiểu) | Kết quả in ra khi hợp lệ | Thông báo trong các bẫy |
+|---|---|---|---|
+| | | | |
+
+## 2. Luồng chương trình
+
+## 3. Bản cũ: số phép so sánh, vì sao chậm
+
+## 4. Thiết kế Book và Big-O
+
+## 5. Số đo
+
+Phiên bản Python, máy đo:
+
+## 6. Nghiên cứu mở rộng: Timsort và run
