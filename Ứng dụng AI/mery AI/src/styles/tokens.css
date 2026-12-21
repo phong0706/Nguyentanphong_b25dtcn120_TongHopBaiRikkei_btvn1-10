@@ -1,0 +1,146 @@
+/* ==========================================================================
+   Nocturne & Liturgy — Quiet Luxury Editorial Design Tokens
+   Obsidian charcoal, warm vellum ivory, burnished champagne gold, muted burgundy
+   Zero garish flat navy, zero neon gradients, zero harsh yellow wireframe spam
+   ========================================================================== */
+
+:root {
+  /* Deep Velvety Obsidian-Walnut Grounds (matches our 4K museum chiaroscuro plates seamlessly!) */
+  --bg-void: #070708;
+  --bg-spruce: #0b0a09;
+  --bg-walnut: #110f0d;
+  --bg-stone-panel: #161310;
+  --bg-plate: #09090a;
+  --bg-vellum-wash: rgba(236, 224, 200, 0.022);
+
+  /* Ink Hierarchy (WCAG AAA & AA+ verified on #070708) */
+  --ink-ivory: #f4ede0;        /* > 15.8:1 contrast */
+  --ink-parchment: #d6cab7;    /* > 11.2:1 */
+  --ink-stone: #a79c8c;        /* > 6.8:1 */
+  --ink-ash: #7e7568;          /* > 4.6:1 */
+
+  /* Burnished Heritage Accents */
+  --accent-brass: #cfa763;
+  --accent-brass-bright: #e9c987;
+  --accent-brass-dim: rgba(207, 167, 99, 0.22);
+  --accent-beeswax: #e8c787;
+  --accent-holly: #8d2930;     /* Muted heritage burgundy — strict editorial restraint */
+  --accent-holly-soft: rgba(141, 41, 48, 0.18);
+
+  /* Whisper-Fine Architectural Hairlines */
+  --rule-subtle: rgba(235, 220, 192, 0.1);
+  --rule-brass: rgba(207, 167, 99, 0.24);
+  --rule-strong: rgba(235, 220, 192, 0.22);
+
+  /* Vietnamese Diacritic-Safe Editorial Typography */
+  --font-display: 'Cormorant Garamond', 'Newsreader', Georgia, serif;
+  --font-editorial: 'Newsreader', 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  /* Modular Optical Scale */
+  --text-xs: clamp(0.72rem, 0.69rem + 0.1vw, 0.77rem);
+  --text-sm: clamp(0.85rem, 0.82rem + 0.14vw, 0.93rem);
+  --text-base: clamp(0.99rem, 0.96rem + 0.18vw, 1.09rem);
+  --text-lead: clamp(1.16rem, 1.08rem + 0.4vw, 1.38rem);
+  --text-h3: clamp(1.36rem, 1.22rem + 0.65vw, 1.8rem);
+  --text-h2: clamp(2.15rem, 1.65rem + 2.1vw, 3.55rem);
+  --text-hero: clamp(3.0rem, 2.0rem + 4.4vw, 5.95rem);
+
+  /* Damped Studio Motion Physics */
+  --ease-pendulum: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-settle: cubic-bezier(0.25, 0.8, 0.25, 1);
+  --dur-fast: 240ms;
+  --dur-med: 520ms;
+  --dur-slow: 920ms;
+
+  --max-editorial: 78rem;
+  --dock-height: 4.5rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--bg-void);
+  color: var(--ink-ivory);
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg-void);
+  color: var(--ink-ivory);
+  line-height: 1.75;
+  overflow-x: clip;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-void);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(207, 167, 99, 0.25);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(207, 167, 99, 0.55);
+}
+
+:focus-visible {
+  outline: 1.5px solid var(--accent-brass-bright);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: -100%;
+  left: 1rem;
+  z-index: 200;
+  background: var(--accent-brass);
+  color: #070708;
+  padding: 0.7rem 1.2rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-decoration: none;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

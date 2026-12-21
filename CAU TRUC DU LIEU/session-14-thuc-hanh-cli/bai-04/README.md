@@ -1,89 +1,46 @@
-# Hệ thống quét vé vào phòng chiếu của Lotte Cinema
+3. PHAN_TICH.md (phần chính)
 
-### 1. Bối cảnh & Vấn đề
+Input/Output từng chức năng
 
-![Nhân viên soát vé Lotte Cinema quét mã vé ở cửa phòng chiếu](minh_hoa.png)
+Chức năng	Input	Output (thường)	Bẫy
+1. Quét vé	mã vé	Mời vào, ghế <ghế>.	đã quét → Vé <MÃ> đã quét, ghế <ghế>; vé lạ hoặc đã hoàn → Vé không thuộc suất chiếu này: <MÃ>; không đổi scanned
+2. Hoàn vé	mã vé	Đã hoàn vé, ghế <ghế> được mở bán lại.	đã quét → Vé đã quét, không hoàn được; vé lạ hoặc đã hoàn → Vé không thuộc suất chiếu này; không đổi show hay scanned
+3. Thống kê	lựa chọn 1 hoặc 2	Đã vào k/n khách, hoặc Chưa vào: LT.. (ghế), ...	sau khi hoàn, n giảm; tất cả đã vào → Chưa vào: không có
+4. Thoát	không	Đã vào k/n khách. Đóng cửa phòng chiếu!	không
 
-*Nhân viên soát vé Lotte Cinema quét mã vé ở cửa phòng chiếu*
+Luồng chương trình
 
-Ở cửa phòng chiếu **Lotte Cinema**, nhân viên quét **mã vé** của khách. Có ba tình huống phải chặn: vé đã quét rồi (khách chụp màn hình vé gửi người khác), vé của suất chiếu khác, và vé đã được hoàn tiền. Quản lý rạp cũng cần biết bao nhiêu khách đã vào và vé nào chưa vào trước giờ chiếu.
+Tạo show = make_show() và scanned = set().
+Lặp: in menu, đọc lựa chọn.
+Chọn 1: đọc mã, gọi scan. Hợp lệ thì in ghế, không thì in lỗi.
+Chọn 2: đọc mã, gọi refund. Hợp lệ thì xóa vé khỏi show và in ghế được mở lại.
+Chọn 3: vào menu phụ, gọi arrived_line hoặc not_arrived.
+Chọn 4: in số khách đã vào và thoát vòng lặp.
 
-Bản thử nghiệm lưu vé đã quét trong một list và kiểm tra bằng `in`: đúng với phòng nhỏ, nhưng màn hình sự kiện ở sân vận động (hàng chục nghìn vé) bị nghẽn ở cổng. Đội kỹ thuật yêu cầu: vé của suất chiếu là **dict** mã vé -> ghế (thứ tự bán), vé đã quét là **set** (Session 13).
+Vì sao vé đã quét là set, còn vé của suất là dict
 
-Bạn xây dựng module **"Lotte Cinema Ticket Gate CLI"**.
+Vé của suất cần tra ghế theo mã và giữ thứ tự bán, nên dict {mã: ghế} là phù hợp. Python 3.7+ giữ thứ tự chèn.
+Vé đã quét chỉ cần một câu hỏi: "mã này đã vào chưa?". Set trả lời câu này trong O(1) và không cần lưu ghế. Ghế được lấy từ dict khi cần.
+Nếu dùng list cho vé đã quét, mỗi lần kiểm tra phải duyệt cả danh sách, tức O(k) với k là số vé đã quét. Với 50.000 vé quét, tổng chi phí tăng bậc hai.
 
-### 2. Yêu cầu nghiệp vụ
+Big-O (N là số vé trong suất, k là số vé đã quét)
 
-Suất chiếu mẫu `make_show()` có sẵn: 8 vé `LT1001` đến `LT1008`. Mã vé không phân biệt hoa thường, bỏ khoảng trắng hai đầu.
+Thao tác	Big-O	Lý do
+scan	O(1) trung bình	một lần tra dict, một lần tra set, một lần thêm vào set
+refund	O(1) trung bình	tra set, tra dict, xóa khỏi dict
+arrived_line	O(1)	len() của dict và set
+not_arrived	O(N)	phải duyệt mọi vé để liệt kê những vé chưa vào
 
-**Chức năng 1 — Quét vé.**
+Bảng scanned và số vé trong suất sau từng thao tác (màn hình mẫu)
 
-**Chức năng 2 — Hoàn vé** (chỉ vé chưa quét; ghế được mở bán lại, vé không còn thuộc suất chiếu).
-
-**Chức năng 3 — Thống kê** (menu phụ): `1` dòng `Đã vào k/n khách`; `2` vé chưa vào theo thứ tự bán.
-
-**Chức năng 4 — Thoát** (in số khách đã vào).
-
-Thông báo lỗi: `Vé không thuộc suất chiếu này: <MÃ>`, `Vé <MÃ> đã quét, ghế <ghế>`, `Vé đã quét, không hoàn được`.
-
-Màn hình mẫu (đoạn đầu; phím gõ vào hiện sau dấu hai chấm, `[menu chính]` là menu được in lại):
-
-```plaintext
-===== LOTTE CINEMA - SOÁT VÉ =====
-1. Quét vé
-2. Hoàn vé
-3. Thống kê suất chiếu
-4. Thoát
-Chọn chức năng (1-4): 1
-Mã vé: LT1001
-Mời vào, ghế F07.
-
-[menu chính]
-Chọn chức năng (1-4): 1
-Mã vé: lt1001
-Lỗi: Vé LT1001 đã quét, ghế F07
-
-[menu chính]
-Chọn chức năng (1-4): 1
-Mã vé: LT2001
-Lỗi: Vé không thuộc suất chiếu này: LT2001
-
-[menu chính]
-Chọn chức năng (1-4): 1
-Mã vé: lt1003
-Mời vào, ghế G01.
-
-[... các lượt sau: thêm dữ liệu sai, nhập menu sai, thoát ...]
-```
-
-### 3. Edge Cases (Bẫy dữ liệu)
-
-**Bẫy 1 — Quét hai lần.** Lần hai báo lỗi kèm ghế, không đổi số khách đã vào.
-
-**Bẫy 2 — Vé lạ, vé đã hoàn.** Vé suất khác và vé vừa hoàn đều báo không thuộc suất chiếu.
-
-**Bẫy 3 — Hoàn vé đã quét.** Bị từ chối, vé vẫn tính là đã vào.
-
-**Bẫy 4 — Thống kê.** Sau khi hoàn vé, tổng số vé giảm; danh sách chưa vào giữ thứ tự bán; tất cả đã vào thì in `không có`.
-
-**Bẫy 5 — Sự kiện lớn.** Suất 100.000 vé, quét 50.000 vé trong 2 giây; `scan` không duyệt danh sách vé.
-
-### 4. Yêu cầu
-
-**(1) Phân tích và thiết kế (viết vào `PHAN_TICH.md`)**
-
-- Input/Output của từng chức năng, trong trường hợp thường và trong từng bẫy; luồng chương trình (mã giả hoặc các bước).
-- Vì sao vé đã quét là set mà vé của suất chiếu là dict; Big-O của `scan`, `refund`, `not_arrived`.
-- Bảng `scanned` và số vé sau từng thao tác của màn hình mẫu.
-
-**(2) Triển khai code**
-
-- Viết các hàm trong `quet_ve.py` (giữ tên, tham số; hàm "Có sẵn" giữ nguyên) và chương trình menu trong `main.py`. Hàm nghiệp vụ không gọi `input()`, `print()`.
-- Thông báo đúng từng chữ như đề; không dừng vì lỗi ở bất kỳ thao tác nào; tên biến snake_case, có chú thích.
-- `python kiem_tra.py` đạt cả 5 mục (mục cuối tự chạy `main.py`, gõ một loạt lựa chọn có cả dữ liệu sai, và kiểm tra các thông báo của đề).
-
-### 5. Quy định nộp bài
-
-1. Tạo kho GitHub riêng, đặt tên `[Tên Lớp]_IT301_Session14_TH04`. Tải thư mục khởi đầu tại https://github.com/cuongtm191221/it301-bai-tap-ve-nha/tree/main/session-14-thuc-hanh-cli/bai-04 rồi chép các tệp vào kho: `quet_ve.py`, `main.py`, `kiem_tra.py`, `PHAN_TICH.md`.
-2. Mức AI: AI-0 (tự làm, không dùng AI).
-3. Đưa bài làm lên kho và nộp đường dẫn kho lên hệ thống.
+Bước	Thao tác	Kết quả	scanned sau bước	Số vé trong suất
+1	quét LT1001	Mời vào, ghế F07	{LT1001}	8
+2	quét lt1001	Lỗi: đã quét, ghế F07	{LT1001}	8
+3	quét LT2001	Lỗi: không thuộc suất	{LT1001}	8
+4	quét lt1003	Mời vào, ghế G01	{LT1001, LT1003}	8
+5	hoàn LT1005	Đã hoàn, ghế H10	{LT1001, LT1003}	7
+6	hoàn LT1003	Lỗi: đã quét, không hoàn được	{LT1001, LT1003}	7
+7	thống kê 1	Đã vào 2/7 khách	{LT1001, LT1003}	7
+8	thống kê 2	Chưa vào: LT1002 (F08), LT1004 (G02), LT1006 (H11), LT1007 (A01), LT1008 (A02)	{LT1001, LT1003}	7
+9	quét LT1005	Lỗi: không thuộc suất	{LT1001, LT1003}	7
+10	thoát	Đã vào 2/7 khách. Đóng cửa phòng chiếu!	{LT1001, LT1003}	7
