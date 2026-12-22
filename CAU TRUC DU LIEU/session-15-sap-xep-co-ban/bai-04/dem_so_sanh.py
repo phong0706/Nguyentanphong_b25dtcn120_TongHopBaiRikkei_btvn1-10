@@ -5,9 +5,9 @@ def selection_sort_dem(a):
     for i in range(n - 1):
         min_index = i
         for j in range(i + 1, n):
+            dem += 1
             if a[j] < a[min_index]:
                 min_index = j
-        dem += 1
         a[i], a[min_index] = a[min_index], a[i]
     return dem
 
@@ -19,8 +19,8 @@ def bubble_sort_dem(a):
     for i in range(n - 1):
         swapped = False
         for j in range(n - 1 - i):
+            dem += 1
             if a[j] > a[j + 1]:
-                dem += 1
                 a[j], a[j + 1] = a[j + 1], a[j]
                 swapped = True
         if not swapped:
@@ -34,8 +34,10 @@ def insertion_sort_dem(a):
     for i in range(1, len(a)):
         key = a[i]
         j = i - 1
-        while j >= 0 and a[j] > key:
+        while j >= 0:
             dem += 1
+            if not a[j] > key:
+                break
             a[j + 1] = a[j]
             j -= 1
         a[j + 1] = key
