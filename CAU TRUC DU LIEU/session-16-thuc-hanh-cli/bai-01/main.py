@@ -1,27 +1,49 @@
-"""Chương trình menu dòng lệnh bảng giá Bách Hóa Xanh. Chạy: python main.py"""
-from bang_gia import make_items, add_item, update_price, sort_by_price, cheapest
+"""Chương trình menu bảng giá rau củ."""
+import bang_gia
+
+MENU = """===== BÁCH HÓA XANH - BẢNG GIÁ RAU CỦ =====
+1. Xem bảng giá (thấp đến cao)
+2. Thêm mặt hàng
+3. Đổi giá
+4. Xem k món rẻ nhất
+5. Thoát"""
 
 
-def show_menu():
-    """Có sẵn. In menu chính."""
-    print()
-    print("===== BÁCH HÓA XANH - BẢNG GIÁ RAU CỦ =====")
-    print("1. Xem bảng giá (thấp đến cao)")
-    print("2. Thêm mặt hàng")
-    print("3. Đổi giá")
-    print("4. Xem k món rẻ nhất")
-    print("5. Thoát")
-
-
-def show_rows(rows):
-    """Có sẵn. In từng dòng "1. Hành lá - 8000 đ/kg"."""
-    for k, (name, price) in enumerate(rows, 1):
-        print("%d. %s - %d đ/kg" % (k, name, price))
+def show_board(board):
+    for number, (name, price) in enumerate(board, start=1):
+        print(f"{number}. {name} - {price} đ/kg")
 
 
 def main():
-    """Vòng lặp menu: đọc lựa chọn 1-5; lỗi dữ liệu in "Lỗi: <thông báo>"."""
-    raise NotImplementedError
+    items = bang_gia.make_items()
+    while True:
+        print(MENU)
+        try:
+            choice = input("Chọn chức năng (1-5): ").strip()
+            if choice == "1":
+                show_board(bang_gia.sorted_board(items))
+            elif choice == "2":
+                name = input("Tên mặt hàng: ")
+                price_text = input("Giá (đồng/kg): ")
+                print(f"Đã thêm {bang_gia.add_item(items, name, price_text)}")
+            elif choice == "3":
+                name = input("Tên mặt hàng: ")
+                price_text = input("Giá (đồng/kg): ")
+                print(f"Đã đổi giá {bang_gia.change_price(items, name, price_text)}")
+            elif choice == "4":
+                k_text = input(f"Số món (1-{len(items)}): ")
+                show_board(bang_gia.cheapest(items, k_text))
+            elif choice == "5":
+                print(f"Số mặt hàng: {len(items)}")
+                break
+            else:
+                print("Lỗi: Chức năng phải từ 1 đến 5")
+        except ValueError as error:
+            print(f"Lỗi: {error}")
+        except (EOFError, KeyboardInterrupt):
+            print()
+            break
+        print()
 
 
 if __name__ == "__main__":

@@ -1,36 +1,95 @@
-"""Bảng giá rau củ trong ngày của Bách Hóa Xanh: xem tăng dần theo giá, thêm, đổi giá, món rẻ nhất."""
+"""Nghiệp vụ bảng giá rau củ. Không gọi input(), print()."""
+import unicodedata
+
+MIN_PRICE = 1000
+MAX_PRICE = 500000
+PRICE_ERROR = "Giá phải là số nguyên từ 1000 đến 500000"
 
 
 def make_items():
-    """Có sẵn. Dữ liệu mẫu: list các cặp [tên mặt hàng, giá (đồng/kg)] theo thứ tự nhập."""
-    return [["Cải ngọt", 18000], ["Cà chua", 25000], ["Hành lá", 8000], ["Khoai tây", 32000], ["Cà rốt", 22000]]
+    """Dữ liệu mẫu, theo thứ tự hàng về."""
+    return [["Cà chua", 25000], ["Hành lá", 8000], ["Khoai tây", 32000],
+            ["Cải ngọt", 18000], ["Cà rốt", 22000]]
 
 
-def check_price(text):
-    """Giá là số nguyên từ 1000 đến 500000; sai thì ValueError."""
-    raise NotImplementedError
+def normalize_name(name):
+    """Bỏ khoảng trắng hai đầu, không phân biệt hoa thường."""
+    # NFC: chữ có dấu gõ kiểu dựng sẵn hay tổ hợp đều giống nhau
+    return unicodedata.normalize("NFC", name.strip()).casefold()
 
 
-def find_index(items, name):
-    """Vị trí mặt hàng có tên name (không phân biệt hoa thường, bỏ khoảng trắng hai đầu); không có thì -1."""
-    raise NotImplementedError
+def parse_price(text):
+    """Đổi chuỗi thành giá hợp lệ, sai thì báo ValueError."""
+    digits = text.strip()
+    # Chỉ nhận chữ số 0-9: loại số âm, số thập phân, chữ, chuỗi rỗng
+    if not (digits.isascii() and digits.isdigit()):
+        raise ValueError(PRICE_ERROR)
+    digits = digits.lstrip("0")
+    # Chặn chuỗi quá dài trước khi gọi int()
+    if len(digits) > len(str(MAX_PRICE)):
+        raise ValueError(PRICE_ERROR)
+    price = int(digits or "0")
+    if not MIN_PRICE <= price <= MAX_PRICE:
+        raise ValueError(PRICE_ERROR)
+    return price
+
+
+def find_item(items, name):
+    """Trả về vị trí mặt hàng, không có thì trả về -1."""
+    target = normalize_name(name)
+    for index, item in enumerate(items):
+        if normalize_name(item[0]) == target:
+            return index
+    return -1
 
 
 def add_item(items, name, price_text):
-    """Thêm mặt hàng mới vào cuối; trả tên đã bỏ khoảng trắng."""
-    raise NotImplementedError
+    """Thêm mặt hàng vào cuối list, trả về tên đã thêm."""
+    clean_name = name.strip()
+    if not clean_name:
+        raise ValueError("Tên mặt hàng không được để trống")
+    if find_item(items, clean_name) != -1:
+        raise ValueError(f"Mặt hàng đã có: {clean_name}")
+    price = parse_price(price_text)  # kiểm tra xong mới sửa list
+    items.append([clean_name, price])
+    return clean_name
 
 
-def update_price(items, name, price_text):
-    """Đổi giá mặt hàng đã có; trả (tên, giá cũ, giá mới)."""
-    raise NotImplementedError
+def change_price(items, name, price_text):
+    """Đổi giá, trả về tên đang lưu trong bảng."""
+    clean_name = name.strip()
+    if not clean_name:
+        raise ValueError("Tên mặt hàng không được để trống")
+    index = find_item(items, clean_name)
+    if index == -1:
+        raise ValueError(f"Không có mặt hàng {clean_name}")
+    items[index][1] = parse_price(price_text)
+    return items[index][0]
 
 
-def sort_by_price(items):
-    """List MỚI các cặp xếp giá tăng dần, cùng giá thì theo tên; Selection sort, không sửa items."""
-    raise NotImplementedError
+def sorted_board(items):
+    """Selection sort trên bản chép: theo giá, cùng giá thì theo tên."""
+    board = [[name, price] for name, price in items]  # chép từng cặp
+    # Tính khóa một lần để không chuẩn hóa tên hàng triệu lần
+    keys = [(price, normalize_name(name)) for name, price in board]
+    for i in range(len(board) - 1):
+        min_index = i
+        for j in range(i + 1, len(board)):
+            if keys[j] < keys[min_index]:
+                min_index = j
+        if min_index != i:
+            board[i], board[min_index] = board[min_index], board[i]
+            keys[i], keys[min_index] = keys[min_index], keys[i]
+    return board
 
 
 def cheapest(items, k_text):
-    """k mặt hàng rẻ nhất (k từ 1 đến số mặt hàng), theo thứ tự tăng dần."""
-    raise NotImplementedError
+    """Trả về k món rẻ nhất."""
+    error = f"Số mặt hàng phải từ 1 đến {len(items)}"
+    try:
+        k = int(k_text.strip())
+    except ValueError:
+        raise ValueError(error) from None
+    if not 1 <= k <= len(items):
+        raise ValueError(error)
+    return sorted_board(items)[:k]
