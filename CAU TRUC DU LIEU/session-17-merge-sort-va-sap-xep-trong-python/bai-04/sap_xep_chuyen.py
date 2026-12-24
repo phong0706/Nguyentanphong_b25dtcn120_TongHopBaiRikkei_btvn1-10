@@ -1,12 +1,11 @@
 def by_price(trips):
-    # List: giá tăng dần, cùng giá thì giờ khởi hành sớm trước.
-    trips.sort(key=lambda t: t[2])
-    return trips
+    # List mới: giá tăng dần, cùng giá thì giờ khởi hành sớm trước.
+    return sorted(trips, key=lambda t: (t[2], t[1]))
 
 
 def by_rating(trips):
     # List mới: điểm đánh giá giảm dần, cùng điểm thì giá thấp trước.
-    return sorted(trips, key=lambda t: (t[3], t[2]), reverse=True)
+    return sorted(trips, key=lambda t: (-t[3], t[2]))
 
 
 def codes(trips):

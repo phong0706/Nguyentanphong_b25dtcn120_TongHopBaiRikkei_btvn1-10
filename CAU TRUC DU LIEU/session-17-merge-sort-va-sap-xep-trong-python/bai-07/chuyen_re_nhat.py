@@ -9,7 +9,7 @@ def merge_sort_by(a, key):
     i = 0
     j = 0
     while i < len(left) and j < len(right):
-        if key(left[i]) < key(right[j]):
+        if key(left[i]) <= key(right[j]):
             result.append(left[i])
             i += 1
         else:
@@ -22,6 +22,8 @@ def merge_sort_by(a, key):
 
 def cheapest(trips, k):
     # Mã của k chuyến rẻ nhất; cùng giá thì chuyến sớm trước; k <= 0 trả về [].
+    if k <= 0:
+        return []
     ranked = merge_sort_by(trips, lambda t: t[1])
     return [t[2] for t in ranked[:k]]
 
