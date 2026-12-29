@@ -73,69 +73,104 @@ def no_builtin_sort(module):
     src = open(module.__file__, encoding="utf-8").read().split('"""', 2)[-1]
     assert "sorted(" not in src and ".sort(" not in src, "không dùng sort(), sorted()"
 
+
+def code_names(source):
+    """Các tên (NAME) trong mã, bỏ qua chuỗi và chú thích."""
+    import io
+    import tokenize
+    return [t.string for t in tokenize.generate_tokens(io.StringIO(source).readline) if t.type == tokenize.NAME]
+
+
+def no_bisect(module):
+    names = code_names(open(module.__file__, encoding="utf-8").read())
+    assert "bisect" not in names and "insort" not in names, "không dùng module bisect (tự viết tìm kiếm nhị phân)"
+
+
+def no_scan(func, *words):
+    src = body_of(func)
+    for w in ("for ", "while ", " in ") + words:
+        assert w not in src, f"không duyệt cả list ({w.strip()})"
+
 import random
-import don_giao
-from don_giao import make_sources, check_code, add_order, merge_orders, earliest
+import kho_trang_suc
+from kho_trang_suc import make_stock, check_code, find_item, insert_position, add_item
 
 
-def check_add():
-    a, b = make_sources()
-    assert check_code(" lc1010 ") == "LC1010"
-    for bad in ("LC101", "LX1010", "LC10a0", ""):
-        raises(ValueError, "Mã đơn phải có dạng LC và 4 chữ số", lambda: check_code(bad))
-    assert add_order(a, b, "lc1008", "11:15") == "LC1008" and a[-1] == ("11:15", "LC1008")
-    raises(ValueError, "Mã đơn đã có: LC1002", lambda: add_order(a, b, "lc1002", "12:00"))
-    raises(ValueError, "Giờ giao không được sớm hơn đơn cuối của kho (13:20)", lambda: add_order(b, a, "LC1009", "13:00"))
-    raises(ValueError, "Giờ giao phải có dạng HH:MM từ 06:00 đến 22:00", lambda: add_order(b, a, "LC1009", "22:30"))
+def check_find():
+    run_limited(_check_find, 10, "vòng lặp không dừng: kiểm tra cách cập nhật lo, hi")
+
+
+def _check_find():
+    items = make_stock()
+    copy = list(items)
+    assert find_item(items, "PNJ1017") == (3, 1)
+    assert find_item(items, "PNJ1003") == (0, 3), "mã đầu: (0, 3)"
+    assert find_item(items, "PNJ1030") == (6, 3), "mã cuối: (6, 3)"
+    for k, (code, _) in enumerate(items):
+        assert find_item(items, code)[0] == k
+    assert find_item(items, "PNJ1020") == (None, 3)
+    assert find_item(items, "PNJ1000") == (None, 3) and find_item(items, "PNJ1099") == (None, 3)
+    assert find_item([], "PNJ1003") == (None, 0)
+    assert find_item([("PNJ1003", "x")], "PNJ1003") == (0, 1)
+    assert items == copy, "không được sửa danh sách"
+    no_bisect(kho_trang_suc)
+    src = body_of(find_item)
+    assert " in " not in src and ".index(" not in src, "find_item phải tự tìm nhị phân, không dùng in, index()"
+
+
+def check_insert_add():
+    run_limited(_check_insert_add, 10, "vòng lặp không dừng: kiểm tra cách cập nhật lo, hi")
+
+
+def _check_insert_add():
+    items = make_stock()
+    assert [insert_position(items, c) for c in ("PNJ1000", "PNJ1003", "PNJ1020", "PNJ1030", "PNJ1099")] == [0, 0, 4, 6, 7]
+    assert insert_position([], "PNJ1003") == 0
+    assert check_code(" pnj1005 ") == "PNJ1005"
+    for bad in ("PNJ100", "PN10050", "PNJ10a5", "", "PNJ10055"):
+        raises(ValueError, "Mã sản phẩm phải có dạng PNJ và 4 chữ số", lambda: check_code(bad))
+    assert add_item(items, "pnj1020", " Đồng hồ nữ ") == ("PNJ1020", 4)
+    assert add_item(items, "PNJ1001", "Kiềng vàng") == ("PNJ1001", 0)
+    assert add_item(items, "PNJ1040", "Trâm cài") == ("PNJ1040", 9)
+    assert [c for c, _ in items] == sorted(c for c, _ in items) and len(items) == 10
+    raises(ValueError, "Mã sản phẩm đã có: PNJ1008", lambda: add_item(items, "pnj1008", "x"))
+    raises(ValueError, "Tên sản phẩm phải có từ 1 đến 30 ký tự", lambda: add_item(items, "PNJ1050", "   "))
+    raises(ValueError, "Tên sản phẩm phải có từ 1 đến 30 ký tự", lambda: add_item(items, "PNJ1050", "x" * 31))
+    assert len(items) == 10, "lỗi thì không được thêm"
     empty = []
-    assert add_order(empty, a, "LC2000", "06:00") == "LC2000"
-    assert len(a) == 4 and len(b) == 4
+    assert add_item(empty, "PNJ1005", "Nhẫn") == ("PNJ1005", 0)
 
 
-def check_merge():
-    a, b = make_sources()
-    sa, sb = list(a), list(b)
-    rows, count = merge_orders(a, b)
-    assert rows == [("07:45", "LC1002"), ("08:00", "LC1001"), ("09:30", "LC1003"), ("09:30", "LC1004"),
-                    ("10:00", "LC1005"), ("11:15", "LC1006"), ("13:20", "LC1007")]
-    assert count == 6, f"số phép so sánh {count}, cần 6"
-    assert a == sa and b == sb, "không được sửa hai kho"
-    out, c = merge_orders([], b)
-    assert out == b and out is not b and c == 0
-    assert merge_orders([], []) == ([], 0)
-    same = merge_orders([("09:00", "LC0001")], [("09:00", "LC0002")])[0]
-    assert same == [("09:00", "LC0001"), ("09:00", "LC0002")], "cùng giờ: kho A trước"
-    no_builtin_sort(don_giao)
+def check_big():
+    rng = random.Random(20)
+    codes = sorted(rng.sample(range(10000), 9000))
+    items = [("PNJ%04d" % c, "SP") for c in codes]
+    where = {c: k for k, (c, _) in enumerate(items)}
+    queries = ["PNJ%04d" % rng.randrange(10000) for _ in range(20000)]
 
-
-def check_earliest_big():
-    a, b = make_sources()
-    assert earliest(a, b, " 3 ") == [("07:45", "LC1002"), ("08:00", "LC1001"), ("09:30", "LC1003")]
-    for bad in ("0", "8", "-1", "x", ""):
-        raises(ValueError, "Số đơn phải từ 1 đến 7", lambda: earliest(a, b, bad))
-    rng = random.Random(18)
-    big_a = sorted(("%02d:%02d" % (rng.randint(6, 21), rng.randint(0, 59)), "LC%05d" % k) for k in range(100000))
-    big_b = sorted(("%02d:%02d" % (rng.randint(6, 21), rng.randint(0, 59)), "LB%05d" % k) for k in range(100000))
-    out, count = run_limited(lambda: merge_orders(big_a, big_b), 2, "trộn 200.000 đơn phải xong trong 2 giây")
-    assert [t for t, _ in out] == sorted(t for t, _ in big_a + big_b) and count < 200000
+    def run():
+        return [find_item(items, q) for q in queries]
+    res = run_limited(run, 2, "20.000 lần tra trên 9.000 mã phải xong trong 2 giây")
+    for q, (pos, steps) in zip(queries, res):
+        assert pos == where.get(q) and 1 <= steps <= 14, "tra sai hoặc quá nhiều lần xét"
 
 
 def check_cli():
     out = run_cli()
     appear_in_order(out, [
-        "Kho A (Quận 1):", "3. 11:15 | LC1006", "Kho B (Thủ Đức):", "4. 13:20 | LC1007",
-        "Đã thêm LC1008 vào kho A", "Lỗi: Mã đơn đã có: LC1004", "Lỗi: Giờ giao không được sớm hơn đơn cuối của kho (13:20)",
-        "Lỗi: Kho phải là A hoặc B", "Lỗi: Mã đơn phải có dạng LC và 4 chữ số",
-        "1. 07:45 | LC1002", "3. 09:30 | LC1003", "4. 09:30 | LC1004", "Tổng 8 đơn, 7 phép so sánh",
-        "2. 08:00 | LC1001", "Lỗi: Số đơn phải từ 1 đến 8",
-        "Lựa chọn không hợp lệ, vui lòng nhập số từ 1 đến 5.", "Đang có 8 đơn. Tạm biệt!",
+        "0. PNJ1003 | Nhẫn vàng 18K", "6. PNJ1030 | Vòng tay bạc",
+        "Tìm thấy PNJ1017 | Lắc tay vàng trắng ở vị trí 3 (1 lần xét)", "Tìm thấy PNJ1003 | Nhẫn vàng 18K ở vị trí 0 (3 lần xét)",
+        "Không có PNJ1020 (3 lần xét)", "Lỗi: Mã sản phẩm phải có dạng PNJ và 4 chữ số",
+        "Đã thêm PNJ1020 ở vị trí 4", "Lỗi: Mã sản phẩm đã có: PNJ1008", "Lỗi: Tên sản phẩm phải có từ 1 đến 30 ký tự",
+        "Đã thêm PNJ1001 ở vị trí 0", "Tìm thấy PNJ1020 | Đồng hồ nữ ở vị trí 5",
+        "Lựa chọn không hợp lệ, vui lòng nhập số từ 1 đến 4.", "Kho có 9 sản phẩm. Tạm biệt!",
     ])
 
 
 CHECKS = [
-    ("Kiểm tra mã, thêm đơn giữ kho đã xếp", check_add),
-    ("Trộn hai kho: thứ tự, cùng giờ, số phép so sánh, không sửa kho", check_merge),
-    ("k đơn sớm nhất; trộn 200.000 đơn", check_earliest_big),
+    ("Tra mã: đầu, cuối, giữa, không có, rỗng, số lần xét", check_find),
+    ("Vị trí chèn, thêm sản phẩm giữ đúng thứ tự, thông báo lỗi", check_insert_add),
+    ("20.000 lần tra trên 9.000 mã trong 2 giây", check_big),
     ("Chạy thử main.py theo kịch bản phím", check_cli),
 ]
 
@@ -144,30 +179,29 @@ CHECKS = [
 KEYS = [
     '1',
     '2',
-    'A',
-    'lc1008',
-    '12:00',
+    'PNJ1017',
     '2',
-    'b',
-    'LC1004',
-    '14:00',
+    'pnj1003',
     '2',
-    'B',
-    'LC1009',
-    '12:30',
+    'PNJ1020',
     '2',
-    'C',
-    '2',
-    'A',
-    'LC10',
-    '10:00',
+    'PNJ10',
     '3',
-    '4',
+    'PNJ1020',
+    'Đồng hồ nữ',
+    '3',
+    'pnj1008',
+    'Nhẫn bạc',
+    '3',
+    'PNJ1040',
+    '',
+    '3',
+    'PNJ1001',
+    'Kiềng vàng',
     '2',
-    '4',
+    'PNJ1020',
     '9',
-    '7',
-    '5',
+    '4',
 ]
 
 
