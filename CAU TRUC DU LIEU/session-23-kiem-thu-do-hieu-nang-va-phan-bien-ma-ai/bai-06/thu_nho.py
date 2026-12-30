@@ -18,15 +18,23 @@ def fails(amounts):
 
 def shrink(data, fails):
     # Thu nhỏ list data: bỏ thử từng phần tử từ trái sang; bản ngắn hơn vẫn lộ lỗi thì giữ và làm lại từ đầu.
-    for k in range(len(data)):
-        smaller = data[:k] + data[k + 1:]
-        if fails(smaller):
-            data = smaller
+    data = list(data)  # Không sửa list của người gọi
+    changed = True
+    while changed:
+        changed = False
+        for k in range(len(data)):
+            smaller = data[:k] + data[k + 1:]
+            if fails(smaller):
+                data = smaller
+                changed = True
+                break  # Quay lại từ đầu sau khi tìm thấy phần tử có thể bỏ
     return data
 
 
 def shrink_report(data, fails):
     # Dòng báo cáo thu nhỏ; bộ không làm lộ lỗi thì báo rõ.
+    if not fails(data):
+        return f"{data}: bộ này không làm lộ lỗi"
     small = shrink(data, fails)
     return f"{data} → {small} (bỏ {len(data) - len(small)} phần tử)"
 
