@@ -16,9 +16,9 @@ def guess(ratio):
 
 def verdict(rows):
     # Dòng nhận định cho báo cáo: các tỉ lệ làm tròn một chữ số và độ phức tạp theo tỉ lệ cuối.
-    if len(rows) < 2:
-        return "chưa đủ số đo (cần ít nhất 2 kích thước)"
     values = ratios(rows)
+    if not values:
+        return "chưa đủ số đo (cần ít nhất 2 kích thước)"
     shown = [round(value, 1) for value in values]
     return f"tỉ lệ {shown} → {guess(values[-1])}"
 
