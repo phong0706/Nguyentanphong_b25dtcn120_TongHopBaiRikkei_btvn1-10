@@ -1,19 +1,23 @@
 def ratios(rows):
     # Tỉ lệ thời gian của mỗi dòng so với dòng ngay trước; rows là list (n, mili giây), n gấp đôi dần.
-    return [rows[k][1] / rows[0][1] for k in range(1, len(rows))]
+    if len(rows) < 2:
+        return []
+    return [rows[k][1] / rows[k - 1][1] for k in range(1, len(rows))]
 
 
 def guess(ratio):
     # Độ phức tạp phù hợp với tỉ lệ khi n gấp đôi.
-    if ratio < 3:
-        return "O(n) hoặc O(n log n)"
     if ratio < 1.5:
         return "O(1) hoặc O(log n)"
+    if ratio < 3:
+        return "O(n) hoặc O(n log n)"
     return "O(n²)"
 
 
 def verdict(rows):
     # Dòng nhận định cho báo cáo: các tỉ lệ làm tròn một chữ số và độ phức tạp theo tỉ lệ cuối.
+    if len(rows) < 2:
+        return "chưa đủ số đo (cần ít nhất 2 kích thước)"
     values = ratios(rows)
     shown = [round(value, 1) for value in values]
     return f"tỉ lệ {shown} → {guess(values[-1])}"
